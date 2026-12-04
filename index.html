@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сама собі бос</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fira+Sans:wght@400;500;600&family=Fira+Sans+Extra+Condensed:wght@600;800&family=Unbounded:wght@800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a paper planner with its own character — tactile, girly, bold, handwritten
+   IDEA: an open hardcover planner of her own: raspberry cover with pearl foil, dot-grid pages, pill tags, stars
+   PICTURE: the open book — raspberry frame, page edges, lavender ribbon, plum quote page, pink gingham page
+   COLOUR and TYPE: raspberry + pearl, blush paper, plum ink; pill tags in raspberry/peach/mint/lavender/sky/amber/rose; Fira Sans, Unbounded, Caveat
+   LAYOUT: cover band on top, tab-tags on the page, week spread as a 2×4 ruled grid, loose sheet for editing */
+:root{color-scheme:light;--desk:#f3ecf0;--cover:#b8326a;--cover2:#962453;--paper:#fffaf8;--ink:#3a2238;--pen:#5b2a72;--mute:#8d7486;--rule:#ead8e1;--red:#d6336c;--green:#2f9a83;--peri:#9b7fd4;--olive:#f08a5d;--navy:#3d1e3f;--blush:#ffd9e6;--sky:#f1e9fb;--butter:#ffe9a8;--gold:linear-gradient(100deg,#ffffff,#ffd6e8 25%,#e6dcff 48%,#d3f1ff 68%,#fff3d6 85%,#ffffff)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.5 "Fira Sans",system-ui,sans-serif;overflow-x:clip;padding:clamp(10px,3vw,32px) clamp(8px,3vw,32px) 90px}
+h1,h2,h3{margin:0;line-height:1.05}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;cursor:pointer;border:0;background:transparent;font-weight:600}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.hand{font-family:Caveat,cursive;color:var(--pen)}
+.tag{display:inline-block;background:var(--red);color:#fff;font:800 15px/1 "Fira Sans Extra Condensed",sans-serif;text-transform:uppercase;letter-spacing:.02em;padding:7px 14px 6px;border-radius:999px;transform:rotate(-2deg)}
+.tag::before{content:"✦ ";color:#ffe9a8}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="st" d="M0-10C1.2-2.4 2.4-1.2 10 0 2.4 1.2 1.2 2.4 0 10-1.2 2.4-2.4 1.2-10 0-2.4-1.2-1.2-2.4 0-10Z"/></defs></svg>
+
+<style>
+.book{position:relative;max-width:1120px;margin:0 auto;background:var(--cover) radial-gradient(#ffffff26 1px,transparent 1.6px) 0 0/18px 18px;border-radius:26px;padding:0 14px 14px;box-shadow:0 2px 0 var(--cover2),0 30px 60px -30px #6b2a4699,inset 0 0 0 1px #ffffff22}
+.ribbon{position:absolute;left:18%;bottom:-70px;width:22px;height:90px;background:repeating-linear-gradient(135deg,#c9b4ee 0 4px,#b9a0e6 4px 8px);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);z-index:0}
+.cover{position:relative;padding:26px clamp(14px,3vw,30px) 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 20px;align-items:center}
+.cover h1{font:900 clamp(34px,6vw,66px)/.95 Unbounded,sans-serif;text-transform:uppercase;letter-spacing:-.01em;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #7a1840)}
+.cover .lbl{font:600 15px "Fira Sans",sans-serif;color:#fff;letter-spacing:.06em;margin-top:8px}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.stk{background:#fff;border-radius:10px;padding:8px 12px;box-shadow:0 2px 0 #00000014,0 6px 14px -6px #0004;font-family:Caveat,cursive;font-size:21px;line-height:1.15;color:#222}
+.stk.s1{transform:rotate(3deg);max-width:300px}
+.stk.s2{transform:rotate(-3deg);background:#fff3b0;display:flex;gap:6px;align-items:center}.stk.s2 svg{width:18px;height:18px}
+.profb{background:#fff;color:var(--ink);border-radius:10px;padding:0 14px;box-shadow:0 2px 0 #00000014;transform:rotate(-1deg);font-family:"Fira Sans Extra Condensed";font-weight:800;text-transform:uppercase;letter-spacing:.03em}
+@media(max-width:700px){.cover{grid-template-columns:minmax(0,1fr)}.side{align-items:flex-start;flex-direction:row;flex-wrap:wrap}}
+.paper{position:relative;z-index:1;background:var(--paper);border-radius:18px;min-height:70vh;box-shadow:3px 0 0 #fff,4px 0 0 #d9d4cf,7px 0 0 #fff,8px 0 0 #d9d4cf,11px 0 0 #fff,12px 0 0 #d9d4cf;padding:clamp(16px,3vw,34px)}
+nav.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 26px}
+nav.tabs a{font:800 16px/1 "Fira Sans Extra Condensed",sans-serif;text-transform:lowercase;color:#fff;text-decoration:none;padding:10px 16px 9px;border-radius:999px;opacity:.55;transition:opacity .2s,transform .2s}
+nav.tabs a:nth-child(1){background:var(--red)}nav.tabs a:nth-child(2){background:var(--peri)}nav.tabs a:nth-child(3){background:var(--green)}nav.tabs a:nth-child(4){background:var(--olive)}
+nav.tabs a[aria-current=page]{opacity:1;transform:rotate(-2deg) scale(1.08)}
+nav.tabs .n[hidden]{display:none}nav.tabs .n{display:inline-block;margin-left:5px;background:#fff3b0;color:var(--ink);padding:1px 6px;font-size:13px}
+section[data-view]{display:none}section[data-view].on{display:block}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
+.empty{font-family:Caveat,cursive;font-size:22px;color:var(--mute)}
+.link{font-family:Caveat,cursive;font-size:22px;color:var(--pen);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;min-height:36px;padding:0 4px}
+.btn{border-radius:999px;background:var(--navy);color:#fff;padding:0 16px;font-family:"Fira Sans Extra Condensed";font-weight:800;text-transform:uppercase;letter-spacing:.03em}
+.btn.red{background:var(--red)}
+.ent{display:flex;gap:8px;align-items:baseline;width:100%;text-align:left;min-height:32px;padding:0;font-family:Caveat,cursive;font-weight:700;font-size:23px;line-height:32px;color:var(--pen)}
+.ent svg{width:13px;height:13px;flex:none;transform:translateY(1px)}
+.ent .t{overflow-wrap:anywhere}
+.ent small{font:500 12px "Fira Sans",sans-serif;color:var(--mute);white-space:nowrap}
+.ent.done .t{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
+.ent .late{color:var(--red)}
+.ruled{background-image:radial-gradient(circle,#dfc3d2 1.2px,transparent 1.5px);background-size:16px 16px;background-position:0 8px;line-height:32px}
+</style>
+<div class="book">
+  <div class="ribbon" aria-hidden="true"></div>
+  <header class="cover">
+    <div><h1>Сама собі бос</h1><div class="lbl">ПЛАНЕР ДЛЯ БЛОГУ <span id="hello"></span></div></div>
+    <div class="side">
+      <button class="profb" id="profBtn">Профіль</button>
+      <div class="stk s1">збираєш ідеї → ставиш на день → публікуєш і ставиш галочку ♡</div>
+      <div class="stk s2"><svg viewBox="-10 -10 20 20" aria-hidden="true"><use href="#st" fill="#e0313f"/></svg><span id="meta1"></span></div>
+    </div>
+  </header>
+
+  <div class="paper">
+    <nav class="tabs" id="tabs" aria-label="Розділи"><a href="#plan">тиждень</a><a href="#ideas">ідеї</a><a href="#inspo">натхнення<span class="n" id="prN"></span></a><a href="#chat">чат</a></nav>
+
+<style>
+.note{display:inline-flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:#fff3b0;padding:10px 16px;transform:rotate(-1deg);box-shadow:0 6px 14px -8px #0005;margin-bottom:24px;max-width:100%}
+.note p{margin:0;font-family:Caveat,cursive;font-size:23px;line-height:1.2;color:#3a2f00}
+.wnav{display:flex;align-items:center;gap:4px;font:800 22px "Fira Sans Extra Condensed",sans-serif;text-transform:uppercase}
+.wnav button{width:44px;font-size:22px;color:var(--ink)}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1.5px solid #e7c9d7}
+.cell{padding:12px 14px 10px;border-bottom:1.5px solid #e7c9d7;min-height:190px;display:flex;flex-direction:column}
+.cell:nth-child(odd){border-right:1.5px solid #e7c9d7}
+.dh{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.dt{color:#fff;font:600 15px/1 "Fira Sans Extra Condensed",sans-serif;padding:5px 11px;border-radius:999px}
+.db{width:30px;height:30px;border-radius:50%;border:1.5px solid #c9a4b8;display:grid;place-items:center;font:600 15px "Fira Sans Extra Condensed",sans-serif}
+.cell.now .db{background:var(--cover);border-color:var(--cover);color:#fff}
+.cell.past{opacity:.6}
+.cell .ruled{flex:1;min-height:96px}
+.add{font-family:Caveat,cursive;font-size:21px;color:#b3b7c4;text-align:left;min-height:32px;padding:0}
+.add:hover{color:var(--pen)}
+.chk{display:flex;align-items:center;gap:10px;font-family:Caveat,cursive;font-weight:700;font-size:23px;line-height:32px;color:var(--pen)}
+.chk button{width:22px;height:22px;min-height:0;border:1.5px solid var(--pen);border-radius:6px;flex:none;display:grid;place-items:center;font:800 16px/1 "Fira Sans";color:var(--red);padding:0}
+.chk.done span{text-decoration:line-through;text-decoration-color:var(--red)}
+@media(max-width:760px){.spread{grid-template-columns:minmax(0,1fr)}.cell:nth-child(odd){border-right:0}.cell{min-height:0}}
+</style>
+    <section data-view="plan">
+      <div id="nudge"></div>
+      <div id="lateBox"></div>
+      <div class="head"><div class="wnav"><button id="pPrev" aria-label="Попередній тиждень">‹</button><span id="pTitle"></span><button id="pNext" aria-label="Наступний тиждень">›</button></div><button class="link" id="pNow">до сьогодні</button></div>
+      <div class="spread" id="week"></div>
+    </section>
+
+<style>
+.skypage{background:var(--sky) radial-gradient(circle,#d8c7f0 1.2px,transparent 1.5px) 0 0/16px 16px;border-radius:14px;padding:clamp(16px,3vw,30px);position:relative;overflow:hidden}
+.skypage .tag{margin-bottom:14px}
+.cap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;margin-bottom:12px}
+.cap input{border:0;border-bottom:1.5px solid #b9a0e6;background:transparent;font-family:Caveat,cursive;font-size:25px;color:var(--pen);padding:4px 2px;min-height:44px}
+.cap input::placeholder{color:#9d87bf}
+.fl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.fl button{min-height:34px;padding:0 12px;border-radius:999px;font:600 14px "Fira Sans Extra Condensed",sans-serif;background:#ffffffaa;color:var(--ink)}
+.fl button[aria-pressed=true]{background:var(--ink);color:#fff}
+.skypage .ruled{background-image:none}
+.skypage .ent::before{content:"–";margin-right:2px}
+.skystk{position:absolute;right:18px;top:16px;width:70px;height:70px;filter:drop-shadow(0 4px 6px #0003)}
+@media(max-width:600px){.skystk{display:none}}
+</style>
+    <section data-view="ideas">
+      <div class="skypage">
+        <svg class="skystk" viewBox="-12 -12 24 24" aria-hidden="true"><use href="#st" fill="#ffe9a8" stroke="#d6336c" stroke-width=".6"/></svg>
+        <span class="tag">Банк ідей:</span>
+        <form class="cap" id="capForm"><input id="capText" placeholder="пиши сюди нову думку…" aria-label="Нова ідея"><button class="btn red">Записати</button></form>
+        <div class="fl" id="chips"></div>
+        <div class="ruled" id="ideaList"></div>
+      </div>
+    </section>
+
+<style>
+.quote{background:var(--navy);color:var(--blush);border-radius:14px;padding:clamp(20px,4vw,40px);min-height:320px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;margin-bottom:22px}
+.quote{position:relative}.quote b{display:block;font:900 clamp(40px,9vw,96px)/.9 Unbounded,sans-serif;text-transform:uppercase;letter-spacing:-.02em;background:linear-gradient(100deg,#ffd6e8,#ffb3a1 40%,#e6dcff 75%,#ffd6e8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.quote i{display:block;font:600 clamp(20px,3vw,32px)/1.1 "Fira Sans",sans-serif;font-style:normal;margin:6px 0 0 1em}
+.quote .bot{text-align:right}
+.quote .again{align-self:flex-start;color:var(--blush);font-family:Caveat,cursive;font-size:20px;min-height:32px;padding:0;text-decoration:underline}
+.stripes{background:linear-gradient(90deg,#f6a9c466 50%,transparent 0) 0 0/36px 36px,linear-gradient(#f6a9c466 50%,transparent 0) 0 0/36px 36px,#fff4f8;border-radius:14px;padding:clamp(20px,4vw,36px);margin-bottom:22px}
+.stripes .q{font:800 clamp(26px,4.6vw,50px)/1.02 "Fira Sans Extra Condensed",sans-serif;text-transform:uppercase;color:var(--navy);max-width:22ch;margin:10px 0 14px}
+.stripes .bar{display:inline-block;width:min(240px,40%);height:12px;border-radius:6px;background:var(--olive);vertical-align:middle}
+.stripes .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.prs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px;margin:14px 0 30px}
+.pr{background:#fff;padding:14px 16px 12px;box-shadow:0 2px 0 #0000000d,0 10px 20px -12px #0005;border-radius:14px;display:flex;flex-direction:column;gap:6px}
+.pr:nth-child(odd){transform:rotate(-1.2deg)}.pr:nth-child(even){transform:rotate(1deg)}
+.pr .f{align-self:flex-start;color:#fff;font:600 13px "Fira Sans Extra Condensed";padding:3px 10px;border-radius:999px}
+.pr h3{font:700 19px/1.2 "Fira Sans",sans-serif}
+.pr p{margin:0;font-family:Caveat,cursive;font-size:21px;line-height:1.15;color:var(--pen)}
+.pr .act{display:flex;gap:6px;margin-top:auto;padding-top:6px}
+.pr .act button{flex:1;min-height:40px;border-radius:999px;font-family:"Fira Sans Extra Condensed";font-weight:800;text-transform:uppercase}
+.pr .ok{background:var(--green);color:#fff}.pr .no{background:#eee}
+.hk{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.hk .ent{flex:1}
+</style>
+    <section data-view="inspo">
+      <div class="quote" id="quote"></div>
+      <div class="stripes">
+        <span class="tag" style="background:var(--navy)">Питання дня:</span>
+        <div class="q" id="deckQ"></div>
+        <span class="bar" aria-hidden="true"></span>
+        <div class="row"><button class="btn" id="deckNext">Інше питання</button><button class="btn red" id="deckTake">Написати про це</button></div>
+      </div>
+      <div class="head"><span class="tag">Від PR-менеджерки:</span><span><span class="hand" id="prMsg" style="font-size:20px"></span> <button class="link" id="prMore" hidden>ще ідеї</button></span></div>
+      <p class="hand" style="font-size:21px;margin:-6px 0 0">«беру» — і ідея сама стає на вільний день. «ні» — зникає.</p>
+      <div class="prs" id="prList"></div>
+      <span class="tag" style="background:var(--green)">Зачини для першого речення:</span>
+      <div class="ruled" id="hooks" style="margin-top:12px"></div>
+    </section>
+
+<style>
+.chat{max-width:760px}
+.msgs{display:flex;flex-direction:column;gap:14px;margin:16px 0}
+.m{max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.u{align-self:flex-end;font-family:Caveat,cursive;font-weight:700;font-size:24px;line-height:1.2;color:var(--pen);text-align:right}
+.m.a{align-self:flex-start;background:#fff;padding:12px 16px;box-shadow:0 2px 0 #0000000d,0 10px 20px -12px #0005;border-radius:4px;transform:rotate(-.6deg);border-left:6px solid var(--cover)}
+.quick{display:flex;flex-wrap:wrap;gap:6px}
+.quick button{min-height:34px;padding:0 12px;border-radius:999px;background:var(--blush);font:600 14px "Fira Sans Extra Condensed"}
+.send{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;position:sticky;bottom:10px;background:var(--paper);padding:8px 0}
+.send textarea{border:0;border-bottom:1.5px solid #333;background:transparent;font-family:Caveat,cursive;font-size:24px;color:var(--pen);resize:none;height:48px;padding:6px 2px}
+</style>
+    <section data-view="chat">
+      <div class="chat">
+        <span class="tag">Чат з PR-менеджеркою:</span>
+        <p class="hand" style="font-size:21px;margin:10px 0">що запостити, як почати, чи варта ідея уваги, або просто підтримка. я бачу твій тиждень.</p>
+        <div class="quick" id="quick"></div>
+        <div class="msgs" id="msgs"></div>
+        <form class="send" id="sendForm"><textarea id="chatIn" placeholder="напиши мені…" aria-label="Повідомлення"></textarea><button class="btn red" id="chatSend">Надіслати</button></form>
+        <div><button class="link" id="chatClear">почати нову розмову</button> <span class="hand" id="chatNote" style="font-size:19px"></span></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<style>
+.scrim{position:fixed;inset:0;background:#3a2a3355;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:15}
+.scrim[hidden],.sheet[hidden],.ob[hidden]{display:none}
+.sheet{position:fixed;z-index:16;top:14px;right:14px;bottom:14px;width:min(470px,calc(100% - 28px));background:var(--paper);border-radius:6px 18px 18px 6px;box-shadow:0 20px 60px #0005;display:flex;flex-direction:column;overflow:hidden;border-left:10px solid var(--cover)}
+.sheet header{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 8px}
+.sheet .body{padding:8px 18px 16px;overflow:auto;display:grid;gap:14px;align-content:start}
+.sheet footer{padding:12px 18px;border-top:1px dashed #ccc;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fld{display:grid;gap:2px}
+.fld span{font:600 13px "Fira Sans Extra Condensed",sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.fld input,.fld select,.fld textarea{border:0;border-bottom:1.5px solid #bbb;background:transparent;font-family:Caveat,cursive;font-size:24px;font-weight:700;color:var(--pen);padding:4px 2px;min-height:44px;width:100%;border-radius:0}
+.fld select{font-size:22px}
+.fld textarea{border:0;min-height:192px;resize:vertical;background-image:radial-gradient(circle,#dfc3d2 1.2px,transparent 1.5px);background-size:16px 16px;background-position:0 8px;line-height:32px;padding:0 2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.cb{display:flex;gap:10px;align-items:center;font-family:Caveat,cursive;font-size:24px;font-weight:700;color:var(--pen)}.cb input{width:22px;height:22px;accent-color:var(--red)}
+.ai{background:#fff3b0;padding:10px 14px;white-space:pre-wrap;font-size:15px;transform:rotate(-.5deg)}
+.tg{display:inline-block;margin:0 6px 6px 0;padding:4px 12px;border-radius:999px;font:600 15px "Fira Sans Extra Condensed";background:var(--blush)}
+.prow{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:end;margin-bottom:6px}
+.prow input[type=color]{height:36px;border:0;padding:0;background:none}
+.prow input[type=text]{border:0;border-bottom:1.5px solid #bbb;background:transparent;font-family:Caveat,cursive;font-size:23px;color:var(--pen);min-height:40px}
+@media(max-width:600px){.sheet{top:auto;left:0;right:0;bottom:0;width:100%;max-height:92dvh;border-radius:18px 18px 0 0;border-left:0;border-top:10px solid var(--cover)}}
+.ob{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:14px;background:#3a2a3366;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.obc{width:min(600px,100%);max-height:calc(100dvh - 28px);overflow:auto;background:var(--cover);border-radius:22px;padding:14px;box-shadow:0 30px 60px #0005}
+.obp{background:var(--paper);border-radius:14px;padding:clamp(18px,4vw,28px)}
+.obc h2{font:900 clamp(24px,5vw,36px)/1 Unbounded,sans-serif;text-transform:uppercase;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent;padding:10px 8px 16px}
+.obp h3{font:800 clamp(24px,4vw,32px)/1.05 "Fira Sans Extra Condensed",sans-serif;text-transform:uppercase;color:var(--navy);margin:10px 0 6px}
+.obp .hint{font-family:Caveat,cursive;font-size:21px;color:var(--mute);margin:0 0 12px}
+.steps{display:flex;gap:6px;margin-bottom:8px}.steps i{flex:1;height:5px;background:#eee}.steps i.on{background:var(--red)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.opt{min-height:40px;padding:0 14px;border-radius:999px;background:#fff;border:1.5px solid var(--navy);font:600 15px "Fira Sans Extra Condensed"}
+.opt[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;transform:rotate(-2deg)}
+.obnav{display:flex;justify-content:space-between;margin-top:18px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(200%) rotate(-1deg);background:#fff3b0;color:#3a2f00;font-family:Caveat,cursive;font-size:24px;font-weight:700;padding:10px 20px;max-width:min(92vw,520px);transition:transform .35s;z-index:30;box-shadow:0 10px 24px -8px #0006}
+.toast{visibility:hidden}.toast.on{visibility:visible;transform:translateX(-50%) translateY(0) rotate(-1deg)}
+</style>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="sheet" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle">
+  <header><span class="tag" id="dTitle">Ідея:</span><button id="dClose" aria-label="Закрити" style="width:44px;font-size:22px">✕</button></header>
+  <div class="body" id="dBody"></div><footer id="dFoot"></footer>
+</aside>
+<div class="ob" id="ob" hidden role="dialog" aria-modal="true" aria-labelledby="obTitle"><div class="obc">
+  <h2 id="obTitle">Сама собі бос</h2>
+  <div class="obp"><div class="steps" id="obSteps"></div><div id="obBody"></div>
+  <div class="obnav"><button class="link" id="obBack">назад</button><button class="btn red" id="obNext">Далі</button></div></div>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dk=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const pd=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const FORMATS=['Пост','Карусель','Рілс','Сторіз'];
+const DAYS=['нд','пн','вт','ср','чт','пт','сб'],DAYL=['неділя','понеділок','вівторок','середа','четвер','пʼятниця','субота'];
+const DCOL=['#9b7fd4','#d6336c','#f08a5d','#2f9a83','#5b9bd5','#e3a21a','#e86a92'];
+const MON=['січ','лют','бер','кві','тра','чер','лип','сер','вер','жов','лис','гру'];
+const FCOL={'Пост':'#d6336c','Карусель':'#9b7fd4','Рілс':'#2f9a83','Сторіз':'#f08a5d'};
+const star=(c,s=13)=>'<svg viewBox="-10 -10 20 20" width="'+s+'" height="'+s+'" aria-hidden="true"><use href="#st" fill="'+esc(c)+'"/></svg>';
+const today=dk();
+
+const BANK={0:['Яке місто схоже на твій теперішній стан?','Що одне місто дозволило тобі, чого не дозволяло інше?','Яке місто ти переросла — і як ти це помітила?','Де ти почувалася чужою, але саме там стала собою?'],
+ 1:['Яке рішення цього тижня було насправді про людей?','Що ти робила на попередній роботі і досі робиш — тільки інакше?','Яку банальну пораду про карʼєру ти б переписала?','Яка метафора найкраще описує твою роботу?'],
+ 2:['Від чого ти цього тижня тихо ухилялася?','Що ти знаєш про себе, але досі не сказала вголос?','Де межа між «відпочити» і «втекти»?','Яку свою звичку ти почала розуміти, а не засуджувати?'],
+ 3:['Який маленький момент цього тижня хочеться зберегти?','Що сьогодні було смішно, хоча мало бути серйозно?','Яка річ у твоєму домі має історію?','Якою ти була б, якби ніхто не дивився?'],
+ x:['Що ти зрозуміла цього тижня, але ще нікому не сказала?','Яку думку ти повторюєш собі найчастіше? Вона ще правдива?','Про що ти могла б говорити годину без підготовки?','Що ти робиш інакше, ніж усі навколо?','Яке рішення цього року було найсміливішим?']};
+const QUOTES=[['Ідея','ще не пост,','Пост','це вже ти'],['Маленький','крок —','теж','крок'],['Голос','не шукають,','його','тренують'],['Ідеально','не буде.','Зате','буде твоє'],['План','на папері —','сміливість','у дії']];
+const HOOKS=['Я довго думала, що… Але насправді…','Ніхто не каже про це, але…','Три речі, які я зрозуміла, коли…','Якби я могла сказати собі рік тому одне речення…','Найкраща порада, яку я ігнорувала роками:','Це не пост про… Це пост про…','Усі радять… Я роблю навпаки. Ось чому.','Сьогодні без фільтрів:'];
+const VALUES=['Свобода','Чесність','Розвиток','Сімʼя','Краса','Творчість','Спокій','Вплив','Пригоди','Турбота','Незалежність','Глибина'];
+const GOALS=['Будувати особистий бренд','Знаходити клієнтів','Збирати спільноту','Висловлюватися','Ділитися знаннями','Розвивати свій голос','Нові карʼєрні можливості','Просто для себе'];
+const INTERESTS=[['Подорожі й міста','#d6336c',0],['Карʼєра і робота','#9b7fd4',1],['Психологія і самопізнання','#2f9a83',2],['Особисте життя','#f08a5d',3],['Книги і навчання','#7a7a2a'],['Мода і стиль','#e8689a'],['Материнство','#5b7bd1'],['Технології','#4b5070'],['Їжа','#c0602e'],['Спорт і тіло','#4f8a4a'],['Творчість','#b0407a'],['Бізнес','#6b4fa0']];
+const GEN=[['Пост','Чому я веду цей блог','Я довго відкладала цей пост. Ось чому.'],['Карусель','5 речей, які я знаю про «{p}»','Не з книжок — з власного досвіду.'],['Сторіз','Питання від вас','Запитайте мене про «{p}».'],['Рілс','Один мій день без фільтрів','Як насправді виглядає мій день.'],['Пост','Помилка, яка мене навчила','Я тоді думала, що все пропало.']];
+const CHEERS=['записала — тепер не загубиться ♡','ще одна зірка в планері ★','маленький крок теж крок','бос задоволена ♡'];
+const QUICK=['Що запостити цього тижня?','Мені ліньки писати','Підбадьор мене'];
+
+const SEED={v:5,updated:0,goal:2,log:[],chat:[],rejected:[],sugg:[],profile:null,pillars:[{id:'p0',name:'Подорожі й міста',color:'#e0313f',bank:0},{id:'p1',name:'Карʼєра і робота',color:'#7f9ad1',bank:1},{id:'p2',name:'Психологія і самопізнання',color:'#2f5d4f',bank:2},{id:'p3',name:'Особисте життя',color:'#d98a2b',bank:3}],ideas:[]};
+const norm=s=>{for(const k of ['chat','rejected','sugg','log','ideas'])s[k]=s[k]||[];s.goal=s.goal||2;s.profile=s.profile||null;
+ for(const i of s.ideas){if(i.title==null){const L=String(i.text||'').split('\n');i.title=L[0].slice(0,120);i.text=L.slice(1).join('\n').replace(/^— /,'')}i.format=i.format||'Пост';
+  if(i.draft&&!String(i.text||'').includes(i.draft)){i.text=[i.text,i.draft].filter(Boolean).join('\n\n')}i.draft=''}return s};
+
+let S=null,db=null,me=null,sample=null,timer=0,busy=false,fp='all',showDone=false,anchor=new Date(),dId=null,deckI=new Date().getDate(),qI=new Date().getDate(),obStep=0,obDraft=null;
+try{S=JSON.parse(localStorage.getItem('sad-dumok')||'null')}catch(e){}
+S=norm(S||structuredClone(SEED));
+
+const done=i=>i.status==='posted';
+const pdate=i=>i.postedOn||i.date||'';
+const inWeek=(i,d)=>{const m=dk(monday(d)),e=dk(addD(monday(d),7)),k=done(i)?pdate(i):i.date;return k&&k>=m&&k<e};
+const weekPosts=d=>S.ideas.filter(i=>done(i)&&inWeek(i,d)).length;
+const weekPlanned=d=>S.ideas.filter(i=>inWeek(i,d)).length;
+const late=i=>i.date&&i.date<today&&!done(i);
+const pil=id=>S.pillars.find(p=>p.id===id)||{name:'Без рубрики',color:'#999'};
+const fmtD=k=>{if(!k)return'';const d=pd(k);return DAYS[d.getDay()]+', '+d.getDate()+' '+MON[d.getMonth()]};
+const myDoc=()=>db.collection('data/users/'+me).doc('state');
+function touch(){if(!S.log.includes(today))S.log.push(today)}
+function save(){S.updated=Date.now();if(me)S.uid=me;try{localStorage.setItem('sad-dumok',JSON.stringify(S))}catch(e){}
+ clearTimeout(timer);timer=setTimeout(async()=>{if(!db||!me)return;try{await myDoc().set({json:JSON.stringify(S)})}catch(e){}},700)}
+let tt=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3000)}
+const cheer=()=>CHEERS[Math.floor(Math.random()*CHEERS.length)];
+function nextSlot(){for(let n=1;n<120;n++){const d=addD(new Date(),n);if(weekPlanned(d)>=S.goal)continue;if(S.ideas.some(i=>i.date&&!done(i)&&Math.abs(pd(i.date)-d)<2*864e5))continue;return dk(d)}return ''}
+
+function ent(i,o={}){return '<button class="ent'+(done(i)?' done':'')+'" data-open="'+esc(i.id)+'">'+star(pil(i.pillar).color)+'<span class="t">'+esc(i.title||'без назви')+'</span>'+(o.meta?'<small>'+esc(i.format)+(i.date?' · '+fmtD(i.date):'')+'</small>':'')+(late(i)&&o.meta?'<small class="late">прострочено</small>':'')+'</button>'}
+
+function renderHead(){const p=S.profile;
+ $('#meta1').textContent='цей тиждень: '+weekPosts(new Date())+' з '+S.goal+' постів';$('#prN').textContent=S.sugg.length||'';$('#prN').hidden=!S.sugg.length}
+
+function renderPlan(){const wp=weekPlanned(new Date()),slot=nextSlot();
+ $('#nudge').innerHTML=wp<S.goal&&slot?'<div class="note"><p>Цього тижня в плані '+wp+' з '+S.goal+'. Вільний день — '+fmtD(slot)+'.</p><button class="btn red" data-pickday="'+slot+'">Обрати ідею</button></div>':'';
+ const L=S.ideas.filter(late);
+ $('#lateBox').innerHTML=L.length?'<span class="tag">Не встигла — нічого страшного:</span><div class="ruled" style="margin:10px 0 26px">'+L.map(i=>'<div style="display:flex;gap:8px;align-items:baseline">'+ent(i,{meta:1})+'<button class="link" data-move="'+esc(i.id)+'">перенести</button></div>').join('')+'</div>':'';
+ const m=monday(anchor),e=addD(m,6);$('#pTitle').textContent=m.getDate()+' '+MON[m.getMonth()]+' — '+e.getDate()+' '+MON[e.getMonth()];
+ let h='';for(let n=0;n<7;n++){const d=addD(m,n),k=dk(d),its=S.ideas.filter(i=>i.date===k||(done(i)&&!i.date&&pdate(i)===k));
+  h+='<div class="cell'+(k===today?' now':'')+(k<today?' past':'')+'"><div class="dh"><span class="dt" style="background:'+DCOL[d.getDay()]+'">'+DAYL[d.getDay()]+'</span><span class="db">'+d.getDate()+'</span></div><div class="ruled">'+its.map(i=>ent(i)).join('')+'<button class="add" data-pickday="'+k+'">+ записати</button></div></div>'}
+ const W=S.ideas.filter(i=>inWeek(i,m));
+ h+='<div class="cell"><div class="dh"><span class="tag" style="transform:none">Чекліст тижня:</span></div><div class="ruled">'+(W.length?W.map(i=>'<div class="chk'+(done(i)?' done':'')+'"><button data-tick="'+esc(i.id)+'" aria-label="Опубліковано: '+esc(i.title)+'">'+(done(i)?'✓':'')+'</button><span>'+esc(i.title)+'</span></div>').join(''):'<div class="empty">поки порожньо</div>')+'</div></div>';
+ $('#week').innerHTML=h}
+
+function renderIdeas(){$('#chips').innerHTML=[['all','усі'],...S.pillars.map(p=>[p.id,p.name])].map(([k,v])=>'<button data-fp="'+esc(k)+'" aria-pressed="'+(fp===k)+'">'+esc(v)+'</button>').join('')+'<button data-done aria-pressed="'+showDone+'">опубліковані</button>';
+ const L=S.ideas.filter(i=>(fp==='all'||i.pillar===fp)&&(showDone?done(i):!done(i))).slice().reverse();
+ $('#ideaList').innerHTML=L.length?L.map(i=>ent(i,{meta:1})).join(''):'<div class="empty">'+(showDone?'опублікованих поки немає — перший пост попереду!':'тут поки порожньо. запиши думку вище або загляни в «натхнення».')+'</div>'}
+
+const bankFor=p=>(p&&p.bank!=null&&BANK[p.bank])||BANK.x;
+function deck(){const out=[];for(const p of S.pillars)for(const x of bankFor(p))out.push([p,x]);return out}
+function renderInspo(){const Q=QUOTES[qI%QUOTES.length];
+ $('#quote').innerHTML='<div><b>'+Q[0]+'</b><i>'+Q[1]+'</i></div><button class="again" id="qAgain">інша цитата</button><div class="bot"><b>'+Q[2]+'</b><i>'+Q[3]+'</i></div>';
+ const D=deck(),c=D[deckI%D.length];$('#deckQ').textContent=c?c[1]:'';
+ $('#prList').innerHTML=S.sugg.length?S.sugg.map(x=>{const p=pil(x.pillar);return '<article class="pr" data-s="'+esc(x.id)+'"><span class="f" style="background:'+(FCOL[x.format]||'#e0313f')+'">'+esc(x.format)+' · '+esc(p.name)+'</span><h3>'+esc(x.title)+'</h3><p>«'+esc(x.hook)+'»</p><div class="act"><button class="ok" data-ok>Беру</button><button class="no" data-no>Ні</button></div></article>'}).join(''):'<div class="empty">усі ідеї розібрані.'+(sample?' натисни «ще ідеї».':'')+'</div>';
+ $('#hooks').innerHTML=HOOKS.map((h,k)=>'<div class="hk"><span class="ent">'+esc(h)+'</span><button class="link" data-hook="'+k+'">взяти →</button></div>').join('')}
+
+/* ---------- sheet ---------- */
+const pillarOpts=sel=>S.pillars.map(p=>'<option value="'+esc(p.id)+'"'+(p.id===sel?' selected':'')+'>'+esc(p.name)+'</option>').join('');
+function openPanel(t){$('#dTitle').textContent=t;$('#scrim').hidden=false;$('#drawer').hidden=false}
+function closePanel(){$('#scrim').hidden=true;$('#drawer').hidden=true;dId=null}
+function openIdea(id,preset){const i=id?S.ideas.find(x=>x.id===id):Object.assign({id:null,title:'',text:'',pillar:S.pillars[0].id,format:'Пост',status:'idea',date:''},preset||{});if(!i)return;dId=i.id;
+ $('#dBody').innerHTML='<label class="fld"><span>Про що пост</span><input id="dT" value="'+esc(i.title)+'"></label>'+
+ '<label class="fld"><span>Текст і нотатки</span><textarea id="dX">'+esc(i.text)+'</textarea></label>'+
+ '<div class="two"><label class="fld"><span>Рубрика</span><select id="dP">'+pillarOpts(i.pillar)+'</select></label><label class="fld"><span>Формат</span><select id="dF">'+FORMATS.map(f=>'<option'+(f===i.format?' selected':'')+'>'+f+'</option>').join('')+'</select></label></div>'+
+ '<label class="fld"><span>Дата</span><input id="dD" type="date" value="'+esc(i.date||'')+'"></label>'+
+ '<label class="cb"><input type="checkbox" id="dDone"'+(done(i)?' checked':'')+'> опубліковано</label>'+
+ (sample?'<div><button class="link" id="dAI">допоможи почати — 3 питання</button></div><div class="ai" id="dAIbox" hidden></div>':'');
+ $('#dFoot').innerHTML='<button class="btn red" id="dSave">Зберегти</button>'+(id?'<button class="link" id="dDel">видалити</button>':'');openPanel(id?'Ідея:':'Нова ідея:');setTimeout(()=>$('#dT').focus(),30)}
+function pickDay(k){const c=S.ideas.filter(i=>!done(i)&&!i.date);dId=null;
+ $('#dBody').innerHTML=c.length?'<p class="hand" style="font-size:21px;margin:0">обери ідею з банку:</p><div class="ruled">'+c.map(i=>ent(i).replace('data-open=','data-assign="'+k+'" data-aid=')).join('')+'</div>':'<div class="empty">вільних ідей немає. створи нову або візьми з «натхнення».</div>';
+ $('#dFoot').innerHTML='<button class="btn red" data-newon="'+k+'">+ Нова ідея на цей день</button>';openPanel(fmtD(k)+':')}
+function openProfile(){const p=S.profile||{},tags=a=>(a||[]).map(x=>'<span class="tg">'+esc(x)+'</span>').join('')||'—';dId=null;
+ $('#dBody').innerHTML=(S.profile?'<div class="hand" style="font-size:28px;font-weight:700">'+esc(p.name)+'</div>'+(p.about?'<div>'+esc(p.about)+'</div>':'')+'<div class="fld"><span>Цінності</span><div>'+tags(p.values)+'</div></div><div class="fld"><span>Цілі</span><div>'+tags(p.goals)+'</div></div><div class="fld"><span>Інтереси</span><div>'+tags(p.interests)+'</div></div>':'<div class="empty">профіль ще не заповнений</div>')+
+ '<div><button class="link" data-reob>'+(S.profile?'оновити профіль':'заповнити профіль')+'</button></div><div class="fld"><span>Рубрики</span>'+S.pillars.map(x=>'<div class="prow" data-p="'+esc(x.id)+'"><input type="color" value="'+esc(x.color)+'" data-pc aria-label="Колір"><input type="text" value="'+esc(x.name)+'" data-pn aria-label="Назва"><button data-pd aria-label="Прибрати">✕</button></div>').join('')+'<div><button class="link" data-padd>+ додати рубрику</button></div></div>'+
+ '<label class="fld"><span>Постів на тиждень</span><input id="goal" type="number" min="1" max="14" value="'+S.goal+'" style="width:100px"></label><div style="font-size:13px;color:var(--mute)">'+(me?'Усе зберігається у твоєму акаунті, бачиш тільки ти.':'Зараз дані зберігаються лише в цьому браузері.')+'</div>';
+ $('#dFoot').innerHTML='<button class="btn" id="dClose2">Готово</button>';openPanel('Профіль:')}
+
+$('#drawer').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='dClose'||b.id==='dClose2'){closePanel();return}
+ if(b.dataset.aid){const i=S.ideas.find(x=>x.id===b.dataset.aid);if(i){i.date=b.dataset.assign;touch();save();closePanel();renderAll();toast('записала на '+fmtD(i.date))}return}
+ if(b.dataset.newon){openIdea(null,{date:b.dataset.newon});return}
+ if(b.id==='dSave'){let i=S.ideas.find(x=>x.id===dId);if(!i){i={id:uid(),created:today};S.ideas.push(i)}
+  i.title=$('#dT').value.trim()||'без назви';i.text=$('#dX').value;i.pillar=$('#dP').value;i.format=$('#dF').value;i.date=$('#dD').value;
+  const was=done(i);if($('#dDone').checked){i.status='posted';if(!was){i.postedOn=i.date&&i.date<=today?i.date:today;toast('сяєш! пост у світі ★')}}else{if(was)delete i.postedOn;i.status=i.text?'draft':'idea'}
+  touch();save();closePanel();renderAll();if(!$('#dDone').checked)toast(cheer());return}
+ if(b.id==='dDel'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='точно видалити?';return}S.ideas=S.ideas.filter(x=>x.id!==dId);save();closePanel();renderAll();return}
+ if(b.id==='dAI'&&sample){const box=$('#dAIbox');box.hidden=false;box.textContent='думаю…';b.disabled=true;
+  try{const r=await sample('Ти допомагаєш людині вести особистий блог українською. Її профіль: '+prof()+' НЕ пиши текст за неї. Дай рівно 3 короткі питання, які допоможуть їй самій розкрити ідею. Лише 3 рядки.\n\nІдея: '+$('#dT').value+'\nФормат: '+$('#dF').value+'\nНотатки: '+($('#dX').value||'(порожньо)'),{modelTier:'quick',onText:({text})=>{box.textContent=text}});box.textContent=r.text}catch(err){box.textContent='зараз не вийшло, спробуй згодом'}b.disabled=false;return}
+ if(b.hasAttribute('data-reob')){closePanel();openOb();return}
+ if(b.hasAttribute('data-padd')){S.pillars.push({id:'p'+uid(),name:'Нова рубрика',color:['#7a7a2a','#e8689a','#5b7bd1','#c0602e'][S.pillars.length%4],bank:null});save();openProfile();renderAll();return}
+ if(b.hasAttribute('data-pd')){if(S.pillars.length<2)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='?';return}S.pillars=S.pillars.filter(p=>p.id!==b.closest('[data-p]').dataset.p);save();openProfile();renderAll()}});
+$('#drawer').addEventListener('change',e=>{const el=e.target;
+ if(el.id==='goal'){S.goal=Math.max(1,Math.min(14,+el.value||2));save();renderAll();return}
+ const r=el.closest('[data-p]');if(!r)return;const p=S.pillars.find(x=>x.id===r.dataset.p);if(el.hasAttribute('data-pn'))p.name=el.value.trim()||p.name;else if(el.hasAttribute('data-pc'))p.color=el.value;save();renderAll()});
+$('#scrim').addEventListener('click',closePanel);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#drawer').hidden)closePanel()});
+
+/* ---------- chat ---------- */
+function prof(){const p=S.profile||{};return 'Імʼя: '+(p.name||'не вказано')+'. Цінності: '+((p.values||[]).join(', ')||'—')+'. Цілі блогу: '+((p.goals||[]).join(', ')||'—')+'. Інтереси: '+((p.interests||[]).join(', ')||'—')+'.'+(p.about?' Про себе: '+p.about:'')}
+function ctx(){const up=S.ideas.filter(i=>i.date&&i.date>=today&&!done(i)).slice(0,5).map(i=>fmtD(i.date)+' — '+i.title).join('; ');
+ return 'Ти — Claude, PR-менеджерка й підтримка користувачки простого планера «Сама собі бос» для особистого блогу. Профіль: '+prof()+' Рубрики: '+S.pillars.map(p=>p.name).join(', ')+'. Ціль: '+S.goal+' пости на тиждень; цього тижня заплановано '+weekPlanned(new Date())+', опубліковано '+weekPosts(new Date())+'. Найближчий план: '+(up||'порожньо')+'. Ідеї в банку: '+(S.ideas.filter(i=>!done(i)&&!i.date).slice(-6).map(i=>'«'+i.title+'»').join('; ')||'немає')+'.\nПравила: українською, тепло, конкретно, коротко (до 120 слів). Будь чесною, підтримуй. Не пиши пости за неї: давай структуру, гачки, питання.'}
+function renderChat(){$('#quick').innerHTML=QUICK.map(x=>'<button data-q="'+esc(x)+'">'+esc(x)+'</button>').join('');
+ $('#msgs').innerHTML=(S.chat.length?'':'<div class="m a">Привіт, '+esc((S.profile&&S.profile.name)||'бос')+'! Розкажи, що зараз відбувається, і порадимося.</div>')+S.chat.map(x=>'<div class="m '+(x.role==='user'?'u':'a')+'">'+esc(x.content)+'</div>').join('');
+ $('#chatNote').textContent=sample?'':'чат запрацює, щойно сторінка отримає доступ до Claude';$('#chatSend').disabled=!sample||busy}
+async function send(text){text=text.trim();if(!text||!sample||busy)return;busy=true;
+ const last=S.chat[S.chat.length-1];if(last&&last.role==='user')last.content+='\n'+text;else S.chat.push({role:'user',content:text});
+ S.chat=S.chat.slice(-40);while(S.chat.length&&S.chat[0].role!=='user')S.chat.shift();touch();save();renderChat();
+ const box=document.createElement('div');box.className='m a';box.textContent='…';$('#msgs').appendChild(box);box.scrollIntoView({block:'end',behavior:'smooth'});
+ try{const r=await sample(S.chat.map((x,k)=>({role:x.role,content:k===0?ctx()+'\n\nПовідомлення:\n'+x.content:x.content})),{cache:false,onText:({text})=>{box.textContent=text}});S.chat.push({role:'assistant',content:r.text.trim()});save()}
+ catch(e){box.textContent=e&&e.code==='rate_limited'?'Забагато повідомлень підряд. Спробуй за хвилинку.':'Не вдалося відповісти. Спробуй ще раз.'}
+ busy=false;renderChat();const ms=$('#msgs').lastElementChild;if(ms)ms.scrollIntoView({block:'end'})}
+
+/* ---------- onboarding ---------- */
+const OBQ=[null,{k:'values',t:'Що для тебе найважливіше?',hint:'до 3 цінностей, можна дописати свою',opts:VALUES,max:3},{k:'goals',t:'Навіщо тобі блог?',hint:'до 3 цілей',opts:GOALS,max:3},{k:'interests',t:'Про що тобі цікаво говорити?',hint:'до 4 тем — вони стануть рубриками',opts:INTERESTS.map(x=>x[0]),max:4}];
+function openOb(){const p=S.profile||{};obDraft={name:p.name||'',about:p.about||'',values:[...(p.values||[])],goals:[...(p.goals||[])],interests:[...(p.interests||[])]};obStep=0;$('#ob').hidden=false;renderOb()}
+function renderOb(){$('#obSteps').innerHTML=[0,1,2,3].map(i=>'<i class="'+(i<=obStep?'on':'')+'"></i>').join('');
+ if(obStep===0){$('#obBody').innerHTML='<h3>Привіт! Це твій планер</h3><p class="hint">збирай ідеї, став їх на дні тижня, надихайся і радься з PR-менеджеркою. три питання — і все під тебе.</p><label class="fld"><span>Як до тебе звертатися?</span><input id="obName" value="'+esc(obDraft.name)+'"></label><label class="fld" style="margin-top:12px"><span>Пару слів про себе (необовʼязково)</span><input id="obAbout" value="'+esc(obDraft.about)+'"></label>';
+  $('#obNext').textContent='Почати';$('#obNext').disabled=false;$('#obBack').style.visibility='hidden';return}
+ $('#obBack').style.visibility='visible';const Q=OBQ[obStep],sel=obDraft[Q.k],all=[...Q.opts,...sel.filter(v=>!Q.opts.includes(v))];
+ $('#obBody').innerHTML='<h3>'+Q.t+'</h3><p class="hint">'+Q.hint+' · '+sel.length+'/'+Q.max+'</p><div class="opts">'+all.map(o=>'<button class="opt" data-o="'+esc(o)+'" aria-pressed="'+sel.includes(o)+'">'+esc(o)+'</button>').join('')+'</div><form id="obOwn" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end"><label class="fld"><span>Своє</span><input id="obOwnIn"></label><button class="btn">Додати</button></form>';
+ $('#obNext').textContent=obStep===3?'Готово':'Далі';$('#obNext').disabled=!sel.length}
+$('#ob').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const Q=OBQ[obStep],a=obDraft[Q.k],o=b.dataset.o;if(a.includes(o))a.splice(a.indexOf(o),1);else if(a.length<Q.max)a.push(o);else{toast('максимум '+Q.max);return}renderOb()});
+$('#ob').addEventListener('submit',e=>{e.preventDefault();const v=$('#obOwnIn').value.trim().slice(0,40),Q=OBQ[obStep],a=obDraft[Q.k];if(v&&!a.includes(v)&&a.length<Q.max)a.push(v);renderOb()});
+$('#obBack').addEventListener('click',()=>{if(obStep>0){obStep--;renderOb()}});
+$('#obNext').addEventListener('click',()=>{if(obStep===0){obDraft.name=$('#obName').value.trim().slice(0,40);obDraft.about=$('#obAbout').value.trim().slice(0,160);if(!obDraft.name){$('#obName').focus();return}}if(obStep<3){obStep++;renderOb();return}
+ const fresh=!S.profile&&!S.ideas.length;S.profile=Object.assign({},obDraft,{done:today});
+ if(fresh){S.pillars=S.profile.interests.slice(0,4).map((n,k)=>{const f=INTERESTS.find(x=>x[0]===n);return{id:'p'+uid(),name:n,color:f?f[1]:['#7a7a2a','#e8689a','#5b7bd1','#c0602e'][k],bank:f&&f[2]!=null?f[2]:null}});if(!S.pillars.length)S.pillars=structuredClone(SEED.pillars);
+  S.sugg=GEN.map((g,k)=>{const p=S.pillars[k%S.pillars.length];return{id:uid(),pillar:p.id,format:g[0],title:g[1].replace('{p}',p.name.toLowerCase()),hook:g[2].replace('{p}',p.name.toLowerCase())}})}
+ touch();save();$('#ob').hidden=true;renderAll();toast('готово, '+S.profile.name+'! тепер ти сама собі бос ♡');if(fresh&&sample)genPR()});
+
+async function genPR(){if(!sample)return;const b=$('#prMore');b.disabled=true;$('#prMsg').textContent='думаю…';
+ try{const r=await sample(ctx()+'\n\nЗапропонуй 4 нові ідеї постів під її цінності й цілі. Не повторюй: '+[...S.rejected,...S.sugg.map(s=>s.title),...S.ideas.slice(-15).map(i=>i.title)].join(' | ')+'.\nВідповідай ЛИШЕ JSON-масивом обʼєктів: "pillar" (точна назва рубрики), "format" (Пост, Карусель, Рілс або Сторіз), "title" (до 8 слів), "hook" (перше речення, до 18 слів).',{modelTier:'default'});
+  const m=r.text.match(/\[[\s\S]*\]/),arr=JSON.parse(m?m[0]:'[]');let n=0;
+  for(const x of arr){if(!x||!x.title)continue;const p=S.pillars.find(p=>p.name===x.pillar)||S.pillars[0];S.sugg.push({id:uid(),pillar:p.id,format:FORMATS.includes(x.format)?x.format:'Пост',title:String(x.title).slice(0,120),hook:String(x.hook||'').slice(0,200)});n++}
+  save();renderInspo();renderHead();$('#prMsg').textContent=n?'додала '+n:'не вийшло, спробуй ще'}catch(e){$('#prMsg').textContent='не вийшло, спробуй згодом'}b.disabled=false}
+
+/* ---------- wiring ---------- */
+function renderAll(){renderHead();renderPlan();renderIdeas();renderInspo();renderChat()}
+const VIEWS=['plan','ideas','inspo','chat'];
+function route(){const v=(location.hash||'#plan').slice(1),ok=VIEWS.includes(v)?v:'plan';$$('section[data-view]').forEach(s=>s.classList.toggle('on',s.dataset.view===ok));
+ $$('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+addEventListener('hashchange',route);
+
+$('#profBtn').addEventListener('click',openProfile);
+$('#capForm').addEventListener('submit',e=>{e.preventDefault();const t=$('#capText').value.trim();if(!t)return;S.ideas.push({id:uid(),title:t.slice(0,120),text:t.length>120?t:'',pillar:fp!=='all'?fp:S.pillars[0].id,format:'Пост',status:'idea',date:'',created:today});$('#capText').value='';touch();save();renderAll();toast(cheer())});
+$('#pPrev').addEventListener('click',()=>{anchor=addD(anchor,-7);renderPlan()});$('#pNext').addEventListener('click',()=>{anchor=addD(anchor,7);renderPlan()});$('#pNow').addEventListener('click',()=>{anchor=new Date();renderPlan()});
+$('#deckNext').addEventListener('click',()=>{deckI+=1+Math.floor(Math.random()*3);renderInspo()});
+$('#deckTake').addEventListener('click',()=>{const D=deck(),c=D[deckI%D.length];if(c)openIdea(null,{title:c[1],pillar:c[0].id})});
+$('#prMore').addEventListener('click',genPR);
+$('#sendForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#chatIn').value;$('#chatIn').value='';send(v)});
+$('#chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#sendForm').requestSubmit()}});
+$('#chatClear').addEventListener('click',()=>{S.chat=[];save();renderChat()});
+
+document.addEventListener('click',e=>{if(e.target.closest('#drawer'))return;const t=e.target;
+ const o=t.closest('[data-open]');if(o){openIdea(o.dataset.open);return}
+ const pk=t.closest('[data-pickday]');if(pk){pickDay(pk.dataset.pickday);return}
+ const tk=t.closest('[data-tick]');if(tk){const i=S.ideas.find(x=>x.id===tk.dataset.tick);if(i){if(done(i)){i.status=i.text?'draft':'idea';delete i.postedOn}else{i.status='posted';i.postedOn=i.date&&i.date<=today?i.date:today;toast('сяєш! пост у світі ★')}touch();save();renderAll()}return}
+ const mv=t.closest('[data-move]');if(mv){const i=S.ideas.find(x=>x.id===mv.dataset.move),s=nextSlot();if(i&&s){i.date=s;save();renderAll();toast('перенесла на '+fmtD(s))}return}
+ if(t.closest('#qAgain')){qI++;renderInspo();return}
+ const b=t.closest('button');if(!b)return;
+ if(b.dataset.fp){fp=b.dataset.fp;renderIdeas();return}if(b.hasAttribute('data-done')){showDone=!showDone;renderIdeas();return}
+ if(b.dataset.q){send(b.dataset.q);return}
+ if(b.dataset.hook){openIdea(null,{text:HOOKS[+b.dataset.hook]+' '});return}
+ const pr=b.closest('[data-s]');if(pr){const x=S.sugg.find(s=>s.id===pr.dataset.s);if(!x)return;S.sugg=S.sugg.filter(s=>s!==x);
+  if(b.hasAttribute('data-ok')){const date=nextSlot();S.ideas.push({id:uid(),title:x.title,text:x.hook,pillar:S.pillars.some(p=>p.id===x.pillar)?x.pillar:S.pillars[0].id,format:x.format||'Пост',status:'idea',date,created:today,pr:true});touch();save();renderAll();toast('записала в план'+(date?' на '+fmtD(date):'')+' ♡')}
+  else{S.rejected.push(x.title);S.rejected=S.rejected.slice(-60);save();renderInspo();renderHead()}}});
+
+route();renderAll();
+(async()=>{try{sample=await claude.use('sample');if(sample){$('#prMore').hidden=false;renderChat();renderInspo()}}catch(e){}
+ try{db=await claude.use('db');const u=await claude.use('user');me=u?await u.id():null;
+  if(db&&me){const rd=async ref=>{try{const sn=await ref.get();const d=sn&&(typeof sn.data==='function'?sn.data():sn.data!==undefined?sn.data:sn);return d&&d.json?norm(JSON.parse(d.json)):null}catch(e){return null}};
+   let remote=await rd(myDoc());if(!remote)remote=await rd(db.doc('garden/state'));
+   if(S.uid&&S.uid!==me)S=norm(structuredClone(SEED));if(remote&&remote.updated>=(S.updated||0))S=remote;S.uid=me;renderAll();save()}}catch(e){}
+ if(!S.profile)openOb()})();
+}
+</script>
+</body>
+</html>
