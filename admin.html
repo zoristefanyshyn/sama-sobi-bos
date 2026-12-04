@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Метрики · Сама собі бос</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;600&family=Fira+Sans+Extra+Condensed:wght@600;800&family=Unbounded:wght@800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<style>
+:root{--desk:#f3ecf0;--cover:#b8326a;--paper:#fffaf8;--ink:#3a2238;--mute:#8d7486;--line:#ead8e1;--bar:#d6336c;--bar2:#9b7fd4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.5 "Fira Sans",system-ui,sans-serif;padding:clamp(10px,3vw,32px)}
+.wrap{max-width:1100px;margin:0 auto;background:var(--paper);border-radius:22px;border-top:14px solid var(--cover);padding:clamp(16px,3vw,32px)}
+h1{font:800 clamp(24px,4vw,36px)/1.05 Unbounded,sans-serif;margin:0 0 4px}
+h2{font:800 18px "Fira Sans Extra Condensed",sans-serif;text-transform:uppercase;letter-spacing:.03em;margin:30px 0 10px}
+.sub{color:var(--mute);margin:0 0 20px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,input,select{font:inherit;font-size:16px;min-height:44px}
+button{border:0;border-radius:999px;background:var(--cover);color:#fff;padding:0 18px;font-weight:600;cursor:pointer}
+input,select{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff}
+:focus-visible{outline:3px solid var(--cover);outline-offset:2px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.tile b{display:block;font:800 clamp(26px,3.4vw,36px)/1.1 Unbounded,sans-serif;font-variant-numeric:tabular-nums}
+.tile span{font-size:14px;color:var(--mute)}
+.fun{display:grid;gap:8px}
+.fr{display:grid;grid-template-columns:11em minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:15px}
+.fr i{display:block;height:22px;background:#f6e6ee;border-radius:4px;overflow:hidden}
+.fr u{display:block;height:100%;background:var(--bar);border-radius:0 4px 4px 0}
+.fr em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chart{position:relative;height:200px;display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid var(--line);padding-top:10px}
+.chart .c{flex:1;height:100%;display:flex;align-items:flex-end;cursor:default;position:relative}
+.chart .c s{display:block;width:100%;background:var(--bar2);border-radius:4px 4px 0 0;min-height:1px;text-decoration:none}
+.chart .c:hover s,.chart .c:focus s{background:var(--cover)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:13px;padding:6px 10px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-110%);display:none;z-index:2}
+.ax{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:4px}
+.ev{width:100%;border-collapse:collapse;font-size:15px}
+.ev td,.ev th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+.ev td:last-child,.ev th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.msg{color:var(--mute);margin:12px 0}
+.err{color:var(--cover)}
+details{margin-top:8px;font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:600px){.fr{grid-template-columns:8em minmax(0,1fr) 5.5em;font-size:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Метрики</h1>
+  <p class="sub">Сама собі бос — що роблять користувачки. Видно лише адміністраторкам.</p>
+
+  <form id="lg" class="row" hidden><input id="em" type="email" placeholder="твій email" required aria-label="Email"><button>Надіслати посилання для входу</button></form>
+  <p class="msg" id="msg">Завантаження…</p>
+
+  <div id="dash" hidden>
+    <div class="row"><label>Період <select id="days"><option value="7">7 днів</option><option value="30" selected>30 днів</option><option value="90">90 днів</option></select></label><button id="rl">Оновити</button><span class="msg" id="gen" style="margin:0"></span></div>
+
+    <h2>Головне</h2>
+    <div class="tiles" id="tiles"></div>
+
+    <h2>Воронка: від реєстрації до першого посту</h2>
+    <div class="fun" id="fun"></div>
+
+    <h2>Активні користувачки по днях</h2>
+    <div class="chart" id="chart" role="img" aria-label="Активні користувачки по днях"></div>
+    <div class="ax" id="ax"></div>
+    <details><summary>Таблиця по днях</summary><table class="ev" id="dtab"></table></details>
+
+    <h2>Дії за період</h2>
+    <table class="ev" id="evt"></table>
+  </div>
+</div>
+<div class="tip" id="tip"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n=v=>Number(v||0).toLocaleString('uk-UA');
+const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+const EV={signed_up:'Реєстрація',session_start:'Відкрили застосунок',onboarding_started:'Почали онбординг',onboarding_completed:'Завершили онбординг',idea_created:'Створили ідею',idea_updated:'Редагували ідею',idea_deleted:'Видалили ідею',idea_scheduled:'Поставили на день',idea_moved:'Перенесли прострочене',post_published:'Опублікували пост',post_unpublished:'Зняли позначку «опубліковано»',pr_accepted:'Взяли PR-ідею',pr_rejected:'Відхилили PR-ідею',pr_more:'Попросили ще PR-ідей',question_next:'Гортали питання',question_taken:'Взяли питання',quote_next:'Гортали цитати',hook_taken:'Взяли зачин',tab_view:'Перейшли на вкладку',week_nav:'Гортали тижні',profile_opened:'Відкрили профіль',goal_changed:'Змінили ціль',pillar_added:'Додали рубрику',pillar_removed:'Прибрали рубрику',signed_out:'Вийшли'};
+const C=window.SSB_CONFIG||{};
+if(!window.supabase||!C.supabaseUrl||/YOUR/.test(C.supabaseUrl)){$('#msg').innerHTML='<span class="err">Спершу заповни config.js (див. README).</span>'}
+else{
+const sb=window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey);
+async function load(){$('#msg').textContent='Завантаження…';const{data,error}=await sb.rpc('admin_metrics',{days:+$('#days').value});
+ if(error){$('#dash').hidden=true;$('#msg').innerHTML='<span class="err">'+(/not allowed/.test(error.message)?'Цей акаунт не має доступу до метрик. Додай себе в таблицю admins (README, крок 6).':'Не вдалося завантажити: '+esc(error.message))+'</span>';return}
+ $('#msg').textContent='';$('#dash').hidden=false;render(data)}
+function render(d){
+ $('#gen').textContent='станом на '+new Date(d.generated_at).toLocaleString('uk-UA',{dateStyle:'short',timeStyle:'short'});
+ const f=d.funnel||{},rw=d.retention_w1||{};
+ $('#tiles').innerHTML=[[n(d.users_total),'усього користувачок'],[n(d.new_users),'нових за '+d.days+' дн.'],[n(d.dau)+' / '+n(d.wau)+' / '+n(d.mau),'активні: день / тиждень / місяць'],[n(d.posts_period),'постів опубліковано за період'],[pct(d.activated_7d,d.users_total),'перший пост за 7 днів (активація)'],[rw.cohort?pct(rw.returned,rw.cohort):'—','повернулись на 2-му тижні'+(rw.cohort?' ('+n(rw.returned)+' з '+n(rw.cohort)+')':'')]]
+  .map(t=>'<div class="tile"><b>'+t[0]+'</b><span>'+esc(t[1])+'</span></div>').join('');
+ const steps=[['signed_up','Зареєструвались'],['onboarded','Пройшли онбординг'],['first_idea','Записали ідею'],['scheduled','Поставили на день'],['first_post','Опублікували пост']],top=f.signed_up||0;
+ $('#fun').innerHTML=steps.map(([k,l])=>{const v=f[k]||0;return '<div class="fr"><span>'+l+'</span><i><u style="width:'+(top?v/top*100:0)+'%"></u></i><em>'+n(v)+' · '+pct(v,top)+'</em></div>'}).join('');
+ const days=d.daily||[],mx=Math.max(1,...days.map(x=>x.active));
+ $('#chart').innerHTML=days.map(x=>'<div class="c" tabindex="0" data-t="'+esc(x.day)+': активних '+x.active+', нових '+x.signups+', ідей '+x.ideas+', постів '+x.posts+'"><s style="height:'+(x.active/mx*100)+'%"></s></div>').join('');
+ $('#ax').innerHTML=days.length?'<span>'+esc(days[0].day)+'</span><span>макс. '+n(mx)+'</span><span>'+esc(days[days.length-1].day)+'</span>':'';
+ $('#dtab').innerHTML='<tr><th>День</th><th>Нові</th><th>Активні</th><th>Ідеї</th><th>Пости</th></tr>'+days.slice().reverse().map(x=>'<tr><td>'+esc(x.day)+'</td><td>'+x.signups+'</td><td>'+x.active+'</td><td>'+x.ideas+'</td><td>'+x.posts+'</td></tr>').join('');
+ const ev=Object.entries(d.events||{}).sort((a,b)=>b[1]-a[1]);
+ $('#evt').innerHTML='<tr><th>Дія</th><th>Разів</th></tr>'+(ev.length?ev.map(([k,v])=>'<tr><td>'+esc(EV[k]||k)+'</td><td>'+n(v)+'</td></tr>').join(''):'<tr><td colspan="2">Поки немає даних</td></tr>')}
+const tip=$('#tip');
+$('#chart').addEventListener('pointermove',e=>{const c=e.target.closest('.c');if(!c){tip.style.display='none';return}tip.textContent=c.dataset.t;tip.style.display='block';tip.style.left=e.clientX+'px';tip.style.top=e.clientY+scrollY+'px'});
+$('#chart').addEventListener('pointerleave',()=>tip.style.display='none');
+$('#chart').addEventListener('focusin',e=>{const c=e.target.closest('.c');if(!c)return;const r=c.getBoundingClientRect();tip.textContent=c.dataset.t;tip.style.display='block';tip.style.left=r.left+r.width/2+'px';tip.style.top=r.top+scrollY+'px'});
+$('#chart').addEventListener('focusout',()=>tip.style.display='none');
+$('#rl').addEventListener('click',load);$('#days').addEventListener('change',load);
+$('#lg').addEventListener('submit',async e=>{e.preventDefault();const{error}=await sb.auth.signInWithOtp({email:$('#em').value.trim(),options:{emailRedirectTo:location.origin+location.pathname}});$('#msg').textContent=error?'Не вийшло надіслати лист.':'Перевір пошту і відкрий посилання.'});
+sb.auth.getSession().then(({data})=>{if(data.session)load();else{$('#lg').hidden=false;$('#msg').textContent='Увійди тим самим email, що й у застосунку.'}});
+sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_IN'&&s)load()});
+}
+}
+</script>
+</body>
+</html>

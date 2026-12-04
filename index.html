@@ -24,6 +24,8 @@ button{min-height:44px;cursor:pointer;border:0;background:transparent;font-weigh
 .tag::before{content:"✦ ";color:#ffe9a8}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="st" d="M0-10C1.2-2.4 2.4-1.2 10 0 2.4 1.2 1.2 2.4 0 10-1.2 2.4-2.4 1.2-10 0-2.4-1.2-1.2-2.4 0-10Z"/></defs></svg>
@@ -60,6 +62,7 @@ section[data-view]{display:none}section[data-view].on{display:block}
 .ent .late{color:var(--red)}
 .ruled{background-image:radial-gradient(circle,#dfc3d2 1.2px,transparent 1.5px);background-size:16px 16px;background-position:0 8px;line-height:32px}
 </style>
+<div class="banner" id="banner" hidden>демо-режим: дані зберігаються лише в цьому браузері</div>
 <div class="book">
   <div class="ribbon" aria-hidden="true"></div>
   <header class="cover">
@@ -72,7 +75,7 @@ section[data-view]{display:none}section[data-view].on{display:block}
   </header>
 
   <div class="paper">
-    <nav class="tabs" id="tabs" aria-label="Розділи"><a href="#plan">тиждень</a><a href="#ideas">ідеї</a><a href="#inspo">натхнення<span class="n" id="prN"></span></a><a href="#chat">чат</a></nav>
+    <nav class="tabs" id="tabs" aria-label="Розділи"><a href="#plan">тиждень</a><a href="#ideas">ідеї</a><a href="#inspo">натхнення<span class="n" id="prN"></span></a></nav>
 
 <style>
 .note{display:inline-flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:#fff3b0;padding:10px 16px;transform:rotate(-1deg);box-shadow:0 6px 14px -8px #0005;margin-bottom:24px;max-width:100%}
@@ -163,27 +166,6 @@ section[data-view]{display:none}section[data-view].on{display:block}
       <div class="ruled" id="hooks" style="margin-top:12px"></div>
     </section>
 
-<style>
-.chat{max-width:760px}
-.msgs{display:flex;flex-direction:column;gap:14px;margin:16px 0}
-.m{max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere}
-.m.u{align-self:flex-end;font-family:Caveat,cursive;font-weight:700;font-size:24px;line-height:1.2;color:var(--pen);text-align:right}
-.m.a{align-self:flex-start;background:#fff;padding:12px 16px;box-shadow:0 2px 0 #0000000d,0 10px 20px -12px #0005;border-radius:4px;transform:rotate(-.6deg);border-left:6px solid var(--cover)}
-.quick{display:flex;flex-wrap:wrap;gap:6px}
-.quick button{min-height:34px;padding:0 12px;border-radius:999px;background:var(--blush);font:600 14px "Fira Sans Extra Condensed"}
-.send{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;position:sticky;bottom:10px;background:var(--paper);padding:8px 0}
-.send textarea{border:0;border-bottom:1.5px solid #333;background:transparent;font-family:Caveat,cursive;font-size:24px;color:var(--pen);resize:none;height:48px;padding:6px 2px}
-</style>
-    <section data-view="chat">
-      <div class="chat">
-        <span class="tag">Чат з PR-менеджеркою:</span>
-        <p class="hand" style="font-size:21px;margin:10px 0">що запостити, як почати, чи варта ідея уваги, або просто підтримка. я бачу твій тиждень.</p>
-        <div class="quick" id="quick"></div>
-        <div class="msgs" id="msgs"></div>
-        <form class="send" id="sendForm"><textarea id="chatIn" placeholder="напиши мені…" aria-label="Повідомлення"></textarea><button class="btn red" id="chatSend">Надіслати</button></form>
-        <div><button class="link" id="chatClear">почати нову розмову</button> <span class="hand" id="chatNote" style="font-size:19px"></span></div>
-      </div>
-    </section>
   </div>
 </div>
 
@@ -231,6 +213,28 @@ section[data-view]{display:none}section[data-view].on{display:block}
   <div class="obp"><div class="steps" id="obSteps"></div><div id="obBody"></div>
   <div class="obnav"><button class="link" id="obBack">назад</button><button class="btn red" id="obNext">Далі</button></div></div>
 </div></div>
+<style>
+.banner{max-width:1120px;margin:0 auto 12px;font-family:Caveat,cursive;font-size:20px;color:var(--cover2);text-align:center}
+.banner[hidden],.login[hidden]{display:none}
+.login{position:fixed;inset:0;z-index:25;display:grid;place-items:center;padding:14px;background:var(--desk)}
+.login .obc{max-width:460px}
+.login p{margin:0 0 12px}
+.login .small{font-size:13px;color:var(--mute);margin-top:14px}
+.login .ok{font-family:Caveat,cursive;font-size:24px;color:var(--green)}
+.err{color:var(--red);font-size:14px;min-height:1.2em}
+</style>
+<div class="login" id="login" hidden role="dialog" aria-modal="true" aria-labelledby="lgTitle"><div class="obc">
+  <h2 id="lgTitle">Сама собі бос</h2>
+  <div class="obp">
+    <h3>Увійди у свій планер</h3>
+    <p class="hint">введи email — пришлемо посилання для входу. без паролів.</p>
+    <form id="lgForm"><label class="fld"><span>Email</span><input id="lgEmail" type="email" autocomplete="email" required></label>
+    <div class="err" id="lgErr"></div>
+    <div class="obnav"><span></span><button class="btn red" id="lgBtn">Надіслати посилання</button></div></form>
+    <div class="ok" id="lgOk" hidden>лист уже летить ✦ відкрий посилання з пошти на цьому пристрої.</div>
+    <p class="small">Ми зберігаємо твій профіль, ідеї та план, щоб вони були з тобою на будь-якому пристрої. Також рахуємо дії в застосунку (наприклад, «створено ідею»), щоб робити його кращим. Тексти твоїх ідей у статистику не потрапляють.</p>
+  </div>
+</div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -241,7 +245,7 @@ const dk=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'
 const pd=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
 const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
-const uid=()=>Math.random().toString(36).slice(2,9);
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)}));
 const FORMATS=['Пост','Карусель','Рілс','Сторіз'];
 const DAYS=['нд','пн','вт','ср','чт','пт','сб'],DAYL=['неділя','понеділок','вівторок','середа','четвер','пʼятниця','субота'];
 const DCOL=['#9b7fd4','#d6336c','#f08a5d','#2f9a83','#5b9bd5','#e3a21a','#e86a92'];
@@ -259,20 +263,46 @@ const QUOTES=[['Ідея','ще не пост,','Пост','це вже ти'],[
 const HOOKS=['Я довго думала, що… Але насправді…','Ніхто не каже про це, але…','Три речі, які я зрозуміла, коли…','Якби я могла сказати собі рік тому одне речення…','Найкраща порада, яку я ігнорувала роками:','Це не пост про… Це пост про…','Усі радять… Я роблю навпаки. Ось чому.','Сьогодні без фільтрів:'];
 const VALUES=['Свобода','Чесність','Розвиток','Сімʼя','Краса','Творчість','Спокій','Вплив','Пригоди','Турбота','Незалежність','Глибина'];
 const GOALS=['Будувати особистий бренд','Знаходити клієнтів','Збирати спільноту','Висловлюватися','Ділитися знаннями','Розвивати свій голос','Нові карʼєрні можливості','Просто для себе'];
-const INTERESTS=[['Подорожі й міста','#d6336c',0],['Карʼєра і робота','#9b7fd4',1],['Психологія і самопізнання','#2f9a83',2],['Особисте життя','#f08a5d',3],['Книги і навчання','#7a7a2a'],['Мода і стиль','#e8689a'],['Материнство','#5b7bd1'],['Технології','#4b5070'],['Їжа','#c0602e'],['Спорт і тіло','#4f8a4a'],['Творчість','#b0407a'],['Бізнес','#6b4fa0']];
-const GEN=[['Пост','Чому я веду цей блог','Я довго відкладала цей пост. Ось чому.'],['Карусель','5 речей, які я знаю про «{p}»','Не з книжок — з власного досвіду.'],['Сторіз','Питання від вас','Запитайте мене про «{p}».'],['Рілс','Один мій день без фільтрів','Як насправді виглядає мій день.'],['Пост','Помилка, яка мене навчила','Я тоді думала, що все пропало.']];
+const INTERESTS=[['Подорожі й міста','#d6336c',0],['Карʼєра і робота','#9b7fd4',1],['Психологія і самопізнання','#2f9a83',2],['Особисте життя','#f08a5d',3],['Книги і навчання','#5b9bd5'],['Мода і стиль','#e86a92'],['Материнство','#7a6fd4'],['Технології','#3d1e3f'],['Їжа','#c0602e'],['Спорт і тіло','#4f8a4a'],['Творчість','#b0407a'],['Бізнес','#e3a21a']];
+const TPL=[['Пост','Чому я веду цей блог','Я довго відкладала цей пост. Ось чому.'],['Карусель','5 речей, які я знаю про «{p}»','Не з книжок — з власного досвіду.'],['Сторіз','Питання від вас','Запитайте мене про «{p}».'],['Рілс','Один мій день без фільтрів','Як насправді виглядає мій день.'],['Пост','Помилка, яка мене навчила','Я тоді думала, що все пропало.'],
+ ['Пост','Думка, з якою я не згодна','Усі кажуть одне. Я думаю інакше.'],['Карусель','Міф про «{p}», у який я вірила','Я була впевнена, що… і помилялася.'],['Рілс','3 звички, які мені допомагають','Нічого складного — але працює.'],['Сторіз','Що я зараз читаю і чому','Одна думка з книжки, яка не відпускає.'],['Пост','Рік тому і зараз','Рік тому я б не повірила, що…'],
+ ['Карусель','Питання, які я ставлю собі про «{p}»','Не відповіді — питання. Вони важливіші.'],['Пост','Чого я навчилася цього місяця','Коротко й чесно: три висновки.']];
 const CHEERS=['записала — тепер не загубиться ♡','ще одна зірка в планері ★','маленький крок теж крок','бос задоволена ♡'];
-const QUICK=['Що запостити цього тижня?','Мені ліньки писати','Підбадьор мене'];
 
-const SEED={v:5,updated:0,goal:2,log:[],chat:[],rejected:[],sugg:[],profile:null,pillars:[{id:'p0',name:'Подорожі й міста',color:'#e0313f',bank:0},{id:'p1',name:'Карʼєра і робота',color:'#7f9ad1',bank:1},{id:'p2',name:'Психологія і самопізнання',color:'#2f5d4f',bank:2},{id:'p3',name:'Особисте життя',color:'#d98a2b',bank:3}],ideas:[]};
-const norm=s=>{for(const k of ['chat','rejected','sugg','log','ideas'])s[k]=s[k]||[];s.goal=s.goal||2;s.profile=s.profile||null;
- for(const i of s.ideas){if(i.title==null){const L=String(i.text||'').split('\n');i.title=L[0].slice(0,120);i.text=L.slice(1).join('\n').replace(/^— /,'')}i.format=i.format||'Пост';
-  if(i.draft&&!String(i.text||'').includes(i.draft)){i.text=[i.text,i.draft].filter(Boolean).join('\n\n')}i.draft=''}return s};
+/* ---------- storage: Supabase or local demo ---------- */
+const CFG=window.SSB_CONFIG||{};
+const CLOUD=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey&&!/YOUR|ТВІЙ/i.test(CFG.supabaseUrl+CFG.supabaseAnonKey)&&window.supabase);
+const sb=CLOUD?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey):null;
+const LKEY='ssb-local-v1';
+let S=null,me=null,fp='all',showDone=false,anchor=new Date(),dId=null,deckI=new Date().getDate(),qI=new Date().getDate(),obStep=0,obDraft=null;
+const blank=()=>({profile:{name:'',about:'',values:[],goals:[],interests:[],weekly_goal:2,extra:{sugg:[],rejected:[],tpl:0},onboarded_at:null},pillars:[],ideas:[],log:[]});
 
-let S=null,db=null,me=null,sample=null,timer=0,busy=false,fp='all',showDone=false,anchor=new Date(),dId=null,deckI=new Date().getDate(),qI=new Date().getDate(),obStep=0,obDraft=null;
-try{S=JSON.parse(localStorage.getItem('sad-dumok')||'null')}catch(e){}
-S=norm(S||structuredClone(SEED));
+let tt=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3000)}
+function fail(e){console.error(e);toast('не вдалося зберегти — перевір інтернет')}
+function saveLocal(){if(CLOUD)return;try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){}}
 
+/* events: action names + small technical props only, never idea text */
+const sessionId=uid();
+function track(name,props={}){if(!CLOUD||!me)return;sb.from('events').insert({name,props:Object.assign({s:sessionId.slice(0,8)},props)}).then(({error})=>{if(error)console.warn('event',error.message)})}
+
+const toRowIdea=i=>({id:i.id,user_id:me,title:i.title||'',body:i.text||'',pillar_id:i.pillar||null,format:i.format||'Пост',status:i.status,planned_on:i.date||null,posted_on:i.postedOn||null,from_pr:!!i.pr});
+const fromRowIdea=r=>({id:r.id,title:r.title,text:r.body,pillar:r.pillar_id,format:r.format,status:r.status,date:r.planned_on||'',postedOn:r.posted_on||'',pr:r.from_pr,created:r.created_at});
+async function putIdea(i){saveLocal();if(!CLOUD)return;const{error}=await sb.from('ideas').upsert(toRowIdea(i));if(error)fail(error)}
+async function delIdea(id){saveLocal();if(!CLOUD)return;const{error}=await sb.from('ideas').delete().eq('id',id);if(error)fail(error)}
+async function putPillars(){saveLocal();if(!CLOUD)return;const{error}=await sb.from('pillars').upsert(S.pillars.map((p,k)=>({id:p.id,user_id:me,name:p.name,color:p.color,bank:p.bank??null,position:k})));if(error)fail(error)}
+async function delPillar(id){saveLocal();if(!CLOUD)return;const{error}=await sb.from('pillars').delete().eq('id',id);if(error)fail(error)}
+async function putProfile(){saveLocal();if(!CLOUD)return;const p=S.profile;const{error}=await sb.from('profiles').upsert({id:me,name:p.name||null,about:p.about||null,values:p.values,goals:p.goals,interests:p.interests,weekly_goal:p.weekly_goal,extra:p.extra,onboarded_at:p.onboarded_at});if(error)fail(error)}
+
+async function loadCloud(){
+ const[pr,pl,id]=await Promise.all([sb.from('profiles').select('*').eq('id',me).maybeSingle(),sb.from('pillars').select('*').order('position'),sb.from('ideas').select('*').order('created_at')]);
+ if(pr.error||pl.error||id.error)throw(pr.error||pl.error||id.error);
+ S=blank();const p=pr.data;
+ if(p)S.profile={name:p.name||'',about:p.about||'',values:p.values||[],goals:p.goals||[],interests:p.interests||[],weekly_goal:p.weekly_goal||2,extra:Object.assign({sugg:[],rejected:[],tpl:0},p.extra||{}),onboarded_at:p.onboarded_at};
+ S.pillars=(pl.data||[]).map(r=>({id:r.id,name:r.name,color:r.color,bank:r.bank}));
+ S.ideas=(id.data||[]).map(fromRowIdea)}
+
+/* ---------- helpers ---------- */
+const goal=()=>S.profile.weekly_goal||2;
 const done=i=>i.status==='posted';
 const pdate=i=>i.postedOn||i.date||'';
 const inWeek=(i,d)=>{const m=dk(monday(d)),e=dk(addD(monday(d),7)),k=done(i)?pdate(i):i.date;return k&&k>=m&&k<e};
@@ -280,22 +310,20 @@ const weekPosts=d=>S.ideas.filter(i=>done(i)&&inWeek(i,d)).length;
 const weekPlanned=d=>S.ideas.filter(i=>inWeek(i,d)).length;
 const late=i=>i.date&&i.date<today&&!done(i);
 const pil=id=>S.pillars.find(p=>p.id===id)||{name:'Без рубрики',color:'#999'};
+const firstPil=()=>S.pillars[0]?S.pillars[0].id:null;
 const fmtD=k=>{if(!k)return'';const d=pd(k);return DAYS[d.getDay()]+', '+d.getDate()+' '+MON[d.getMonth()]};
-const myDoc=()=>db.collection('data/users/'+me).doc('state');
-function touch(){if(!S.log.includes(today))S.log.push(today)}
-function save(){S.updated=Date.now();if(me)S.uid=me;try{localStorage.setItem('sad-dumok',JSON.stringify(S))}catch(e){}
- clearTimeout(timer);timer=setTimeout(async()=>{if(!db||!me)return;try{await myDoc().set({json:JSON.stringify(S)})}catch(e){}},700)}
-let tt=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3000)}
 const cheer=()=>CHEERS[Math.floor(Math.random()*CHEERS.length)];
-function nextSlot(){for(let n=1;n<120;n++){const d=addD(new Date(),n);if(weekPlanned(d)>=S.goal)continue;if(S.ideas.some(i=>i.date&&!done(i)&&Math.abs(pd(i.date)-d)<2*864e5))continue;return dk(d)}return ''}
+function nextSlot(){for(let n=1;n<120;n++){const d=addD(new Date(),n);if(weekPlanned(d)>=goal())continue;if(S.ideas.some(i=>i.date&&!done(i)&&Math.abs(pd(i.date)-d)<2*864e5))continue;return dk(d)}return ''}
+function moreSugg(n){const x=S.profile.extra;let added=0;for(let k=0;k<TPL.length&&added<n;k++){const g=TPL[(x.tpl+k)%TPL.length];const p=S.pillars[(x.tpl+k)%Math.max(1,S.pillars.length)]||{id:null,name:'блог'};const title=g[1].replace('{p}',p.name.toLowerCase());
+  if(x.rejected.includes(title)||x.sugg.some(s=>s.title===title)||S.ideas.some(i=>i.title===title))continue;x.sugg.push({id:uid(),pillar:p.id,format:g[0],title,hook:g[2].replace('{p}',p.name.toLowerCase())});added++}x.tpl=(x.tpl+n)%TPL.length;return added}
 
 function ent(i,o={}){return '<button class="ent'+(done(i)?' done':'')+'" data-open="'+esc(i.id)+'">'+star(pil(i.pillar).color)+'<span class="t">'+esc(i.title||'без назви')+'</span>'+(o.meta?'<small>'+esc(i.format)+(i.date?' · '+fmtD(i.date):'')+'</small>':'')+(late(i)&&o.meta?'<small class="late">прострочено</small>':'')+'</button>'}
 
-function renderHead(){const p=S.profile;
- $('#meta1').textContent='цей тиждень: '+weekPosts(new Date())+' з '+S.goal+' постів';$('#prN').textContent=S.sugg.length||'';$('#prN').hidden=!S.sugg.length}
-
+/* ---------- render ---------- */
+function renderHead(){const p=S.profile;$('#hello').textContent=p.name?'· '+p.name.toUpperCase():'';
+ $('#meta1').textContent='цей тиждень: '+weekPosts(new Date())+' з '+goal()+' постів';const n=S.profile.extra.sugg.length;$('#prN').textContent=n||'';$('#prN').hidden=!n}
 function renderPlan(){const wp=weekPlanned(new Date()),slot=nextSlot();
- $('#nudge').innerHTML=wp<S.goal&&slot?'<div class="note"><p>Цього тижня в плані '+wp+' з '+S.goal+'. Вільний день — '+fmtD(slot)+'.</p><button class="btn red" data-pickday="'+slot+'">Обрати ідею</button></div>':'';
+ $('#nudge').innerHTML=wp<goal()&&slot?'<div class="note"><p>Цього тижня в плані '+wp+' з '+goal()+'. Вільний день — '+fmtD(slot)+'.</p><button class="btn red" data-pickday="'+slot+'">Обрати ідею</button></div>':'';
  const L=S.ideas.filter(late);
  $('#lateBox').innerHTML=L.length?'<span class="tag">Не встигла — нічого страшного:</span><div class="ruled" style="margin:10px 0 26px">'+L.map(i=>'<div style="display:flex;gap:8px;align-items:baseline">'+ent(i,{meta:1})+'<button class="link" data-move="'+esc(i.id)+'">перенести</button></div>').join('')+'</div>':'';
  const m=monday(anchor),e=addD(m,6);$('#pTitle').textContent=m.getDate()+' '+MON[m.getMonth()]+' — '+e.getDate()+' '+MON[e.getMonth()];
@@ -304,137 +332,128 @@ function renderPlan(){const wp=weekPlanned(new Date()),slot=nextSlot();
  const W=S.ideas.filter(i=>inWeek(i,m));
  h+='<div class="cell"><div class="dh"><span class="tag" style="transform:none">Чекліст тижня:</span></div><div class="ruled">'+(W.length?W.map(i=>'<div class="chk'+(done(i)?' done':'')+'"><button data-tick="'+esc(i.id)+'" aria-label="Опубліковано: '+esc(i.title)+'">'+(done(i)?'✓':'')+'</button><span>'+esc(i.title)+'</span></div>').join(''):'<div class="empty">поки порожньо</div>')+'</div></div>';
  $('#week').innerHTML=h}
-
 function renderIdeas(){$('#chips').innerHTML=[['all','усі'],...S.pillars.map(p=>[p.id,p.name])].map(([k,v])=>'<button data-fp="'+esc(k)+'" aria-pressed="'+(fp===k)+'">'+esc(v)+'</button>').join('')+'<button data-done aria-pressed="'+showDone+'">опубліковані</button>';
  const L=S.ideas.filter(i=>(fp==='all'||i.pillar===fp)&&(showDone?done(i):!done(i))).slice().reverse();
  $('#ideaList').innerHTML=L.length?L.map(i=>ent(i,{meta:1})).join(''):'<div class="empty">'+(showDone?'опублікованих поки немає — перший пост попереду!':'тут поки порожньо. запиши думку вище або загляни в «натхнення».')+'</div>'}
-
 const bankFor=p=>(p&&p.bank!=null&&BANK[p.bank])||BANK.x;
-function deck(){const out=[];for(const p of S.pillars)for(const x of bankFor(p))out.push([p,x]);return out}
+function deck(){const out=[];for(const p of S.pillars)for(const x of bankFor(p))out.push([p,x]);if(!out.length)for(const x of BANK.x)out.push([{id:null,name:''},x]);return out}
 function renderInspo(){const Q=QUOTES[qI%QUOTES.length];
  $('#quote').innerHTML='<div><b>'+Q[0]+'</b><i>'+Q[1]+'</i></div><button class="again" id="qAgain">інша цитата</button><div class="bot"><b>'+Q[2]+'</b><i>'+Q[3]+'</i></div>';
  const D=deck(),c=D[deckI%D.length];$('#deckQ').textContent=c?c[1]:'';
- $('#prList').innerHTML=S.sugg.length?S.sugg.map(x=>{const p=pil(x.pillar);return '<article class="pr" data-s="'+esc(x.id)+'"><span class="f" style="background:'+(FCOL[x.format]||'#e0313f')+'">'+esc(x.format)+' · '+esc(p.name)+'</span><h3>'+esc(x.title)+'</h3><p>«'+esc(x.hook)+'»</p><div class="act"><button class="ok" data-ok>Беру</button><button class="no" data-no>Ні</button></div></article>'}).join(''):'<div class="empty">усі ідеї розібрані.'+(sample?' натисни «ще ідеї».':'')+'</div>';
+ const sg=S.profile.extra.sugg;
+ $('#prList').innerHTML=sg.length?sg.map(x=>{const p=pil(x.pillar);return '<article class="pr" data-s="'+esc(x.id)+'"><span class="f" style="background:'+(FCOL[x.format]||'#d6336c')+'">'+esc(x.format)+' · '+esc(p.name)+'</span><h3>'+esc(x.title)+'</h3><p>«'+esc(x.hook)+'»</p><div class="act"><button class="ok" data-ok>Беру</button><button class="no" data-no>Ні</button></div></article>'}).join(''):'<div class="empty">усі ідеї розібрані. натисни «ще ідеї».</div>';
  $('#hooks').innerHTML=HOOKS.map((h,k)=>'<div class="hk"><span class="ent">'+esc(h)+'</span><button class="link" data-hook="'+k+'">взяти →</button></div>').join('')}
+function renderAll(){renderHead();renderPlan();renderIdeas();renderInspo()}
 
 /* ---------- sheet ---------- */
 const pillarOpts=sel=>S.pillars.map(p=>'<option value="'+esc(p.id)+'"'+(p.id===sel?' selected':'')+'>'+esc(p.name)+'</option>').join('');
 function openPanel(t){$('#dTitle').textContent=t;$('#scrim').hidden=false;$('#drawer').hidden=false}
 function closePanel(){$('#scrim').hidden=true;$('#drawer').hidden=true;dId=null}
-function openIdea(id,preset){const i=id?S.ideas.find(x=>x.id===id):Object.assign({id:null,title:'',text:'',pillar:S.pillars[0].id,format:'Пост',status:'idea',date:''},preset||{});if(!i)return;dId=i.id;
- $('#dBody').innerHTML='<label class="fld"><span>Про що пост</span><input id="dT" value="'+esc(i.title)+'"></label>'+
- '<label class="fld"><span>Текст і нотатки</span><textarea id="dX">'+esc(i.text)+'</textarea></label>'+
+let draftSrc='drawer';
+function openIdea(id,preset,src){draftSrc=src||'drawer';const i=id?S.ideas.find(x=>x.id===id):Object.assign({id:null,title:'',text:'',pillar:firstPil(),format:'Пост',status:'idea',date:''},preset||{});if(!i)return;dId=i.id;
+ $('#dBody').innerHTML='<label class="fld"><span>Про що пост</span><input id="dT" value="'+esc(i.title)+'" maxlength="200"></label>'+
+ '<label class="fld"><span>Текст і нотатки</span><textarea id="dX" maxlength="20000">'+esc(i.text)+'</textarea></label>'+
  '<div class="two"><label class="fld"><span>Рубрика</span><select id="dP">'+pillarOpts(i.pillar)+'</select></label><label class="fld"><span>Формат</span><select id="dF">'+FORMATS.map(f=>'<option'+(f===i.format?' selected':'')+'>'+f+'</option>').join('')+'</select></label></div>'+
  '<label class="fld"><span>Дата</span><input id="dD" type="date" value="'+esc(i.date||'')+'"></label>'+
- '<label class="cb"><input type="checkbox" id="dDone"'+(done(i)?' checked':'')+'> опубліковано</label>'+
- (sample?'<div><button class="link" id="dAI">допоможи почати — 3 питання</button></div><div class="ai" id="dAIbox" hidden></div>':'');
+ '<label class="cb"><input type="checkbox" id="dDone"'+(done(i)?' checked':'')+'> опубліковано</label>';
  $('#dFoot').innerHTML='<button class="btn red" id="dSave">Зберегти</button>'+(id?'<button class="link" id="dDel">видалити</button>':'');openPanel(id?'Ідея:':'Нова ідея:');setTimeout(()=>$('#dT').focus(),30)}
 function pickDay(k){const c=S.ideas.filter(i=>!done(i)&&!i.date);dId=null;
  $('#dBody').innerHTML=c.length?'<p class="hand" style="font-size:21px;margin:0">обери ідею з банку:</p><div class="ruled">'+c.map(i=>ent(i).replace('data-open=','data-assign="'+k+'" data-aid=')).join('')+'</div>':'<div class="empty">вільних ідей немає. створи нову або візьми з «натхнення».</div>';
  $('#dFoot').innerHTML='<button class="btn red" data-newon="'+k+'">+ Нова ідея на цей день</button>';openPanel(fmtD(k)+':')}
-function openProfile(){const p=S.profile||{},tags=a=>(a||[]).map(x=>'<span class="tg">'+esc(x)+'</span>').join('')||'—';dId=null;
- $('#dBody').innerHTML=(S.profile?'<div class="hand" style="font-size:28px;font-weight:700">'+esc(p.name)+'</div>'+(p.about?'<div>'+esc(p.about)+'</div>':'')+'<div class="fld"><span>Цінності</span><div>'+tags(p.values)+'</div></div><div class="fld"><span>Цілі</span><div>'+tags(p.goals)+'</div></div><div class="fld"><span>Інтереси</span><div>'+tags(p.interests)+'</div></div>':'<div class="empty">профіль ще не заповнений</div>')+
- '<div><button class="link" data-reob>'+(S.profile?'оновити профіль':'заповнити профіль')+'</button></div><div class="fld"><span>Рубрики</span>'+S.pillars.map(x=>'<div class="prow" data-p="'+esc(x.id)+'"><input type="color" value="'+esc(x.color)+'" data-pc aria-label="Колір"><input type="text" value="'+esc(x.name)+'" data-pn aria-label="Назва"><button data-pd aria-label="Прибрати">✕</button></div>').join('')+'<div><button class="link" data-padd>+ додати рубрику</button></div></div>'+
- '<label class="fld"><span>Постів на тиждень</span><input id="goal" type="number" min="1" max="14" value="'+S.goal+'" style="width:100px"></label><div style="font-size:13px;color:var(--mute)">'+(me?'Усе зберігається у твоєму акаунті, бачиш тільки ти.':'Зараз дані зберігаються лише в цьому браузері.')+'</div>';
- $('#dFoot').innerHTML='<button class="btn" id="dClose2">Готово</button>';openPanel('Профіль:')}
+function openProfile(){const p=S.profile,tags=a=>(a||[]).map(x=>'<span class="tg">'+esc(x)+'</span>').join('')||'—';dId=null;
+ $('#dBody').innerHTML=(p.onboarded_at?'<div class="hand" style="font-size:28px;font-weight:700">'+esc(p.name)+'</div>'+(p.about?'<div>'+esc(p.about)+'</div>':'')+'<div class="fld"><span>Цінності</span><div>'+tags(p.values)+'</div></div><div class="fld"><span>Цілі</span><div>'+tags(p.goals)+'</div></div><div class="fld"><span>Інтереси</span><div>'+tags(p.interests)+'</div></div>':'<div class="empty">профіль ще не заповнений</div>')+
+ '<div><button class="link" data-reob>'+(p.onboarded_at?'оновити профіль':'заповнити профіль')+'</button></div><div class="fld"><span>Рубрики</span>'+S.pillars.map(x=>'<div class="prow" data-p="'+esc(x.id)+'"><input type="color" value="'+esc(x.color)+'" data-pc aria-label="Колір"><input type="text" value="'+esc(x.name)+'" data-pn aria-label="Назва" maxlength="60"><button data-pd aria-label="Прибрати">✕</button></div>').join('')+'<div><button class="link" data-padd>+ додати рубрику</button></div></div>'+
+ '<label class="fld"><span>Постів на тиждень</span><input id="goal" type="number" min="1" max="14" value="'+goal()+'" style="width:100px"></label>'+
+ '<div style="font-size:13px;color:var(--mute)">'+(CLOUD?'Усе зберігається у твоєму акаунті, бачиш тільки ти.':'Демо-режим: дані лише в цьому браузері.')+'</div>'+
+ (CLOUD?'<div class="row" style="display:flex;flex-wrap:wrap;gap:6px"><button class="link" data-logout>вийти</button><button class="link" data-wipe style="color:var(--red)">видалити всі мої дані</button></div>':'');
+ $('#dFoot').innerHTML='<button class="btn" id="dClose2">Готово</button>';openPanel('Профіль:');track('profile_opened')}
 
 $('#drawer').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id==='dClose'||b.id==='dClose2'){closePanel();return}
- if(b.dataset.aid){const i=S.ideas.find(x=>x.id===b.dataset.aid);if(i){i.date=b.dataset.assign;touch();save();closePanel();renderAll();toast('записала на '+fmtD(i.date))}return}
- if(b.dataset.newon){openIdea(null,{date:b.dataset.newon});return}
- if(b.id==='dSave'){let i=S.ideas.find(x=>x.id===dId);if(!i){i={id:uid(),created:today};S.ideas.push(i)}
-  i.title=$('#dT').value.trim()||'без назви';i.text=$('#dX').value;i.pillar=$('#dP').value;i.format=$('#dF').value;i.date=$('#dD').value;
-  const was=done(i);if($('#dDone').checked){i.status='posted';if(!was){i.postedOn=i.date&&i.date<=today?i.date:today;toast('сяєш! пост у світі ★')}}else{if(was)delete i.postedOn;i.status=i.text?'draft':'idea'}
-  touch();save();closePanel();renderAll();if(!$('#dDone').checked)toast(cheer());return}
- if(b.id==='dDel'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='точно видалити?';return}S.ideas=S.ideas.filter(x=>x.id!==dId);save();closePanel();renderAll();return}
- if(b.id==='dAI'&&sample){const box=$('#dAIbox');box.hidden=false;box.textContent='думаю…';b.disabled=true;
-  try{const r=await sample('Ти допомагаєш людині вести особистий блог українською. Її профіль: '+prof()+' НЕ пиши текст за неї. Дай рівно 3 короткі питання, які допоможуть їй самій розкрити ідею. Лише 3 рядки.\n\nІдея: '+$('#dT').value+'\nФормат: '+$('#dF').value+'\nНотатки: '+($('#dX').value||'(порожньо)'),{modelTier:'quick',onText:({text})=>{box.textContent=text}});box.textContent=r.text}catch(err){box.textContent='зараз не вийшло, спробуй згодом'}b.disabled=false;return}
+ if(b.dataset.aid){const i=S.ideas.find(x=>x.id===b.dataset.aid);if(i){i.date=b.dataset.assign;closePanel();renderAll();toast('записала на '+fmtD(i.date));putIdea(i);track('idea_scheduled',{via:'day_pick'})}return}
+ if(b.dataset.newon){openIdea(null,{date:b.dataset.newon},'day_new');return}
+ if(b.id==='dSave'){let i=S.ideas.find(x=>x.id===dId),isNew=false;if(!i){i={id:uid(),created:today,pr:false};S.ideas.push(i);isNew=true}
+  const hadDate=!!i.date;i.title=$('#dT').value.trim()||'без назви';i.text=$('#dX').value;i.pillar=$('#dP').value||null;i.format=$('#dF').value;i.date=$('#dD').value;
+  const was=done(i),now=$('#dDone').checked;if(now){i.status='posted';if(!was)i.postedOn=i.date&&i.date<=today?i.date:today}else{i.postedOn='';i.status=i.text?'draft':'idea'}
+  closePanel();renderAll();putIdea(i);
+  if(isNew)track('idea_created',{source:draftSrc,format:i.format});else track('idea_updated');
+  if(i.date&&!hadDate)track('idea_scheduled',{via:'editor'});
+  if(now&&!was){track('post_published',{format:i.format,from_pr:!!i.pr});toast('сяєш! пост у світі ★')}else if(!now&&was)track('post_unpublished');else toast(cheer());return}
+ if(b.id==='dDel'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='точно видалити?';return}const id=dId;S.ideas=S.ideas.filter(x=>x.id!==id);closePanel();renderAll();delIdea(id);track('idea_deleted');return}
  if(b.hasAttribute('data-reob')){closePanel();openOb();return}
- if(b.hasAttribute('data-padd')){S.pillars.push({id:'p'+uid(),name:'Нова рубрика',color:['#7a7a2a','#e8689a','#5b7bd1','#c0602e'][S.pillars.length%4],bank:null});save();openProfile();renderAll();return}
- if(b.hasAttribute('data-pd')){if(S.pillars.length<2)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='?';return}S.pillars=S.pillars.filter(p=>p.id!==b.closest('[data-p]').dataset.p);save();openProfile();renderAll()}});
+ if(b.hasAttribute('data-padd')){S.pillars.push({id:uid(),name:'Нова рубрика',color:['#5b9bd5','#e86a92','#e3a21a','#2f9a83'][S.pillars.length%4],bank:null});openProfile();renderAll();putPillars();track('pillar_added');return}
+ if(b.hasAttribute('data-pd')){if(S.pillars.length<2)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='?';return}const id=b.closest('[data-p]').dataset.p;S.pillars=S.pillars.filter(p=>p.id!==id);S.ideas.forEach(i=>{if(i.pillar===id)i.pillar=null});openProfile();renderAll();delPillar(id);track('pillar_removed');return}
+ if(b.hasAttribute('data-logout')){track('signed_out');await sb.auth.signOut();location.reload();return}
+ if(b.hasAttribute('data-wipe')){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='точно? це назавжди';return}
+  b.disabled=true;const r=await Promise.all([sb.from('ideas').delete().eq('user_id',me),sb.from('pillars').delete().eq('user_id',me),sb.from('events').delete().eq('user_id',me)]);
+  const err=r.find(x=>x.error);if(err){fail(err.error);return}
+  S=blank();await putProfile();closePanel();renderAll();openOb();toast('усі твої дані видалено')}});
 $('#drawer').addEventListener('change',e=>{const el=e.target;
- if(el.id==='goal'){S.goal=Math.max(1,Math.min(14,+el.value||2));save();renderAll();return}
- const r=el.closest('[data-p]');if(!r)return;const p=S.pillars.find(x=>x.id===r.dataset.p);if(el.hasAttribute('data-pn'))p.name=el.value.trim()||p.name;else if(el.hasAttribute('data-pc'))p.color=el.value;save();renderAll()});
+ if(el.id==='goal'){S.profile.weekly_goal=Math.max(1,Math.min(14,+el.value||2));renderAll();putProfile();track('goal_changed',{goal:S.profile.weekly_goal});return}
+ const r=el.closest('[data-p]');if(!r)return;const p=S.pillars.find(x=>x.id===r.dataset.p);if(el.hasAttribute('data-pn'))p.name=el.value.trim().slice(0,60)||p.name;else if(el.hasAttribute('data-pc'))p.color=el.value;renderAll();putPillars()});
 $('#scrim').addEventListener('click',closePanel);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#drawer').hidden)closePanel()});
 
-/* ---------- chat ---------- */
-function prof(){const p=S.profile||{};return 'Імʼя: '+(p.name||'не вказано')+'. Цінності: '+((p.values||[]).join(', ')||'—')+'. Цілі блогу: '+((p.goals||[]).join(', ')||'—')+'. Інтереси: '+((p.interests||[]).join(', ')||'—')+'.'+(p.about?' Про себе: '+p.about:'')}
-function ctx(){const up=S.ideas.filter(i=>i.date&&i.date>=today&&!done(i)).slice(0,5).map(i=>fmtD(i.date)+' — '+i.title).join('; ');
- return 'Ти — Claude, PR-менеджерка й підтримка користувачки простого планера «Сама собі бос» для особистого блогу. Профіль: '+prof()+' Рубрики: '+S.pillars.map(p=>p.name).join(', ')+'. Ціль: '+S.goal+' пости на тиждень; цього тижня заплановано '+weekPlanned(new Date())+', опубліковано '+weekPosts(new Date())+'. Найближчий план: '+(up||'порожньо')+'. Ідеї в банку: '+(S.ideas.filter(i=>!done(i)&&!i.date).slice(-6).map(i=>'«'+i.title+'»').join('; ')||'немає')+'.\nПравила: українською, тепло, конкретно, коротко (до 120 слів). Будь чесною, підтримуй. Не пиши пости за неї: давай структуру, гачки, питання.'}
-function renderChat(){$('#quick').innerHTML=QUICK.map(x=>'<button data-q="'+esc(x)+'">'+esc(x)+'</button>').join('');
- $('#msgs').innerHTML=(S.chat.length?'':'<div class="m a">Привіт, '+esc((S.profile&&S.profile.name)||'бос')+'! Розкажи, що зараз відбувається, і порадимося.</div>')+S.chat.map(x=>'<div class="m '+(x.role==='user'?'u':'a')+'">'+esc(x.content)+'</div>').join('');
- $('#chatNote').textContent=sample?'':'чат запрацює, щойно сторінка отримає доступ до Claude';$('#chatSend').disabled=!sample||busy}
-async function send(text){text=text.trim();if(!text||!sample||busy)return;busy=true;
- const last=S.chat[S.chat.length-1];if(last&&last.role==='user')last.content+='\n'+text;else S.chat.push({role:'user',content:text});
- S.chat=S.chat.slice(-40);while(S.chat.length&&S.chat[0].role!=='user')S.chat.shift();touch();save();renderChat();
- const box=document.createElement('div');box.className='m a';box.textContent='…';$('#msgs').appendChild(box);box.scrollIntoView({block:'end',behavior:'smooth'});
- try{const r=await sample(S.chat.map((x,k)=>({role:x.role,content:k===0?ctx()+'\n\nПовідомлення:\n'+x.content:x.content})),{cache:false,onText:({text})=>{box.textContent=text}});S.chat.push({role:'assistant',content:r.text.trim()});save()}
- catch(e){box.textContent=e&&e.code==='rate_limited'?'Забагато повідомлень підряд. Спробуй за хвилинку.':'Не вдалося відповісти. Спробуй ще раз.'}
- busy=false;renderChat();const ms=$('#msgs').lastElementChild;if(ms)ms.scrollIntoView({block:'end'})}
-
 /* ---------- onboarding ---------- */
 const OBQ=[null,{k:'values',t:'Що для тебе найважливіше?',hint:'до 3 цінностей, можна дописати свою',opts:VALUES,max:3},{k:'goals',t:'Навіщо тобі блог?',hint:'до 3 цілей',opts:GOALS,max:3},{k:'interests',t:'Про що тобі цікаво говорити?',hint:'до 4 тем — вони стануть рубриками',opts:INTERESTS.map(x=>x[0]),max:4}];
-function openOb(){const p=S.profile||{};obDraft={name:p.name||'',about:p.about||'',values:[...(p.values||[])],goals:[...(p.goals||[])],interests:[...(p.interests||[])]};obStep=0;$('#ob').hidden=false;renderOb()}
+function openOb(){const p=S.profile;obDraft={name:p.name||'',about:p.about||'',values:[...(p.values||[])],goals:[...(p.goals||[])],interests:[...(p.interests||[])]};obStep=0;$('#ob').hidden=false;renderOb();track('onboarding_started',{again:!!p.onboarded_at})}
 function renderOb(){$('#obSteps').innerHTML=[0,1,2,3].map(i=>'<i class="'+(i<=obStep?'on':'')+'"></i>').join('');
- if(obStep===0){$('#obBody').innerHTML='<h3>Привіт! Це твій планер</h3><p class="hint">збирай ідеї, став їх на дні тижня, надихайся і радься з PR-менеджеркою. три питання — і все під тебе.</p><label class="fld"><span>Як до тебе звертатися?</span><input id="obName" value="'+esc(obDraft.name)+'"></label><label class="fld" style="margin-top:12px"><span>Пару слів про себе (необовʼязково)</span><input id="obAbout" value="'+esc(obDraft.about)+'"></label>';
+ if(obStep===0){$('#obBody').innerHTML='<h3>Привіт! Це твій планер</h3><p class="hint">збирай ідеї, став їх на дні тижня, надихайся. три питання — і все під тебе.</p><label class="fld"><span>Як до тебе звертатися?</span><input id="obName" value="'+esc(obDraft.name)+'" maxlength="40"></label><label class="fld" style="margin-top:12px"><span>Пару слів про себе (необовʼязково)</span><input id="obAbout" value="'+esc(obDraft.about)+'" maxlength="160"></label>';
   $('#obNext').textContent='Почати';$('#obNext').disabled=false;$('#obBack').style.visibility='hidden';return}
  $('#obBack').style.visibility='visible';const Q=OBQ[obStep],sel=obDraft[Q.k],all=[...Q.opts,...sel.filter(v=>!Q.opts.includes(v))];
- $('#obBody').innerHTML='<h3>'+Q.t+'</h3><p class="hint">'+Q.hint+' · '+sel.length+'/'+Q.max+'</p><div class="opts">'+all.map(o=>'<button class="opt" data-o="'+esc(o)+'" aria-pressed="'+sel.includes(o)+'">'+esc(o)+'</button>').join('')+'</div><form id="obOwn" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end"><label class="fld"><span>Своє</span><input id="obOwnIn"></label><button class="btn">Додати</button></form>';
+ $('#obBody').innerHTML='<h3>'+Q.t+'</h3><p class="hint">'+Q.hint+' · '+sel.length+'/'+Q.max+'</p><div class="opts">'+all.map(o=>'<button class="opt" data-o="'+esc(o)+'" aria-pressed="'+sel.includes(o)+'">'+esc(o)+'</button>').join('')+'</div><form id="obOwn" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end"><label class="fld"><span>Своє</span><input id="obOwnIn" maxlength="40"></label><button class="btn">Додати</button></form>';
  $('#obNext').textContent=obStep===3?'Готово':'Далі';$('#obNext').disabled=!sel.length}
 $('#ob').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const Q=OBQ[obStep],a=obDraft[Q.k],o=b.dataset.o;if(a.includes(o))a.splice(a.indexOf(o),1);else if(a.length<Q.max)a.push(o);else{toast('максимум '+Q.max);return}renderOb()});
 $('#ob').addEventListener('submit',e=>{e.preventDefault();const v=$('#obOwnIn').value.trim().slice(0,40),Q=OBQ[obStep],a=obDraft[Q.k];if(v&&!a.includes(v)&&a.length<Q.max)a.push(v);renderOb()});
 $('#obBack').addEventListener('click',()=>{if(obStep>0){obStep--;renderOb()}});
-$('#obNext').addEventListener('click',()=>{if(obStep===0){obDraft.name=$('#obName').value.trim().slice(0,40);obDraft.about=$('#obAbout').value.trim().slice(0,160);if(!obDraft.name){$('#obName').focus();return}}if(obStep<3){obStep++;renderOb();return}
- const fresh=!S.profile&&!S.ideas.length;S.profile=Object.assign({},obDraft,{done:today});
- if(fresh){S.pillars=S.profile.interests.slice(0,4).map((n,k)=>{const f=INTERESTS.find(x=>x[0]===n);return{id:'p'+uid(),name:n,color:f?f[1]:['#7a7a2a','#e8689a','#5b7bd1','#c0602e'][k],bank:f&&f[2]!=null?f[2]:null}});if(!S.pillars.length)S.pillars=structuredClone(SEED.pillars);
-  S.sugg=GEN.map((g,k)=>{const p=S.pillars[k%S.pillars.length];return{id:uid(),pillar:p.id,format:g[0],title:g[1].replace('{p}',p.name.toLowerCase()),hook:g[2].replace('{p}',p.name.toLowerCase())}})}
- touch();save();$('#ob').hidden=true;renderAll();toast('готово, '+S.profile.name+'! тепер ти сама собі бос ♡');if(fresh&&sample)genPR()});
+$('#obNext').addEventListener('click',async()=>{if(obStep===0){obDraft.name=$('#obName').value.trim().slice(0,40);obDraft.about=$('#obAbout').value.trim().slice(0,160);if(!obDraft.name){$('#obName').focus();return}}if(obStep<3){obStep++;renderOb();return}
+ const first=!S.profile.onboarded_at;Object.assign(S.profile,obDraft,{onboarded_at:S.profile.onboarded_at||new Date().toISOString()});
+ if(!S.pillars.length){S.pillars=S.profile.interests.slice(0,4).map((n,k)=>{const f=INTERESTS.find(x=>x[0]===n);return{id:uid(),name:n,color:f?f[1]:['#5b9bd5','#e86a92','#e3a21a','#2f9a83'][k],bank:f&&f[2]!=null?f[2]:null}});await putPillars()}
+ if(first&&!S.profile.extra.sugg.length)moreSugg(5);
+ $('#ob').hidden=true;renderAll();await putProfile();track('onboarding_completed',{first,values:S.profile.values.length,goals:S.profile.goals.length,interests:S.profile.interests.length});toast('готово, '+S.profile.name+'! тепер ти сама собі бос ♡')});
 
-async function genPR(){if(!sample)return;const b=$('#prMore');b.disabled=true;$('#prMsg').textContent='думаю…';
- try{const r=await sample(ctx()+'\n\nЗапропонуй 4 нові ідеї постів під її цінності й цілі. Не повторюй: '+[...S.rejected,...S.sugg.map(s=>s.title),...S.ideas.slice(-15).map(i=>i.title)].join(' | ')+'.\nВідповідай ЛИШЕ JSON-масивом обʼєктів: "pillar" (точна назва рубрики), "format" (Пост, Карусель, Рілс або Сторіз), "title" (до 8 слів), "hook" (перше речення, до 18 слів).',{modelTier:'default'});
-  const m=r.text.match(/\[[\s\S]*\]/),arr=JSON.parse(m?m[0]:'[]');let n=0;
-  for(const x of arr){if(!x||!x.title)continue;const p=S.pillars.find(p=>p.name===x.pillar)||S.pillars[0];S.sugg.push({id:uid(),pillar:p.id,format:FORMATS.includes(x.format)?x.format:'Пост',title:String(x.title).slice(0,120),hook:String(x.hook||'').slice(0,200)});n++}
-  save();renderInspo();renderHead();$('#prMsg').textContent=n?'додала '+n:'не вийшло, спробуй ще'}catch(e){$('#prMsg').textContent='не вийшло, спробуй згодом'}b.disabled=false}
-
-/* ---------- wiring ---------- */
-function renderAll(){renderHead();renderPlan();renderIdeas();renderInspo();renderChat()}
-const VIEWS=['plan','ideas','inspo','chat'];
+/* ---------- main wiring ---------- */
+const VIEWS=['plan','ideas','inspo'];
 function route(){const v=(location.hash||'#plan').slice(1),ok=VIEWS.includes(v)?v:'plan';$$('section[data-view]').forEach(s=>s.classList.toggle('on',s.dataset.view===ok));
- $$('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
-addEventListener('hashchange',route);
+ $$('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});return ok}
+addEventListener('hashchange',()=>{track('tab_view',{tab:route()})});
 
 $('#profBtn').addEventListener('click',openProfile);
-$('#capForm').addEventListener('submit',e=>{e.preventDefault();const t=$('#capText').value.trim();if(!t)return;S.ideas.push({id:uid(),title:t.slice(0,120),text:t.length>120?t:'',pillar:fp!=='all'?fp:S.pillars[0].id,format:'Пост',status:'idea',date:'',created:today});$('#capText').value='';touch();save();renderAll();toast(cheer())});
-$('#pPrev').addEventListener('click',()=>{anchor=addD(anchor,-7);renderPlan()});$('#pNext').addEventListener('click',()=>{anchor=addD(anchor,7);renderPlan()});$('#pNow').addEventListener('click',()=>{anchor=new Date();renderPlan()});
-$('#deckNext').addEventListener('click',()=>{deckI+=1+Math.floor(Math.random()*3);renderInspo()});
-$('#deckTake').addEventListener('click',()=>{const D=deck(),c=D[deckI%D.length];if(c)openIdea(null,{title:c[1],pillar:c[0].id})});
-$('#prMore').addEventListener('click',genPR);
-$('#sendForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#chatIn').value;$('#chatIn').value='';send(v)});
-$('#chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#sendForm').requestSubmit()}});
-$('#chatClear').addEventListener('click',()=>{S.chat=[];save();renderChat()});
+$('#capForm').addEventListener('submit',e=>{e.preventDefault();const t=$('#capText').value.trim();if(!t)return;const i={id:uid(),title:t.slice(0,200),text:t.length>200?t:'',pillar:fp!=='all'?fp:firstPil(),format:'Пост',status:'idea',date:'',created:today};S.ideas.push(i);$('#capText').value='';renderAll();toast(cheer());putIdea(i);track('idea_created',{source:'capture'})});
+$('#pPrev').addEventListener('click',()=>{anchor=addD(anchor,-7);renderPlan();track('week_nav',{dir:-1})});$('#pNext').addEventListener('click',()=>{anchor=addD(anchor,7);renderPlan();track('week_nav',{dir:1})});$('#pNow').addEventListener('click',()=>{anchor=new Date();renderPlan()});
+$('#deckNext').addEventListener('click',()=>{deckI+=1+Math.floor(Math.random()*3);renderInspo();track('question_next')});
+$('#deckTake').addEventListener('click',()=>{const D=deck(),c=D[deckI%D.length];if(c){openIdea(null,{title:c[1],pillar:c[0].id||firstPil()},'question');track('question_taken')}});
+$('#prMore').hidden=false;$('#prMore').addEventListener('click',()=>{const n=moreSugg(4);renderInspo();renderHead();putProfile();$('#prMsg').textContent=n?'додала '+n:'нових шаблонів поки немає';track('pr_more',{added:n})});
 
-document.addEventListener('click',e=>{if(e.target.closest('#drawer'))return;const t=e.target;
+document.addEventListener('click',e=>{if(e.target.closest('#drawer')||e.target.closest('#ob')||e.target.closest('#login'))return;const t=e.target;
  const o=t.closest('[data-open]');if(o){openIdea(o.dataset.open);return}
  const pk=t.closest('[data-pickday]');if(pk){pickDay(pk.dataset.pickday);return}
- const tk=t.closest('[data-tick]');if(tk){const i=S.ideas.find(x=>x.id===tk.dataset.tick);if(i){if(done(i)){i.status=i.text?'draft':'idea';delete i.postedOn}else{i.status='posted';i.postedOn=i.date&&i.date<=today?i.date:today;toast('сяєш! пост у світі ★')}touch();save();renderAll()}return}
- const mv=t.closest('[data-move]');if(mv){const i=S.ideas.find(x=>x.id===mv.dataset.move),s=nextSlot();if(i&&s){i.date=s;save();renderAll();toast('перенесла на '+fmtD(s))}return}
- if(t.closest('#qAgain')){qI++;renderInspo();return}
+ const tk=t.closest('[data-tick]');if(tk){const i=S.ideas.find(x=>x.id===tk.dataset.tick);if(i){if(done(i)){i.status=i.text?'draft':'idea';i.postedOn='';track('post_unpublished')}else{i.status='posted';i.postedOn=i.date&&i.date<=today?i.date:today;toast('сяєш! пост у світі ★');track('post_published',{format:i.format,from_pr:!!i.pr,via:'checklist'})}renderAll();putIdea(i)}return}
+ const mv=t.closest('[data-move]');if(mv){const i=S.ideas.find(x=>x.id===mv.dataset.move),s=nextSlot();if(i&&s){i.date=s;renderAll();toast('перенесла на '+fmtD(s));putIdea(i);track('idea_moved')}return}
+ if(t.closest('#qAgain')){qI++;renderInspo();track('quote_next');return}
  const b=t.closest('button');if(!b)return;
  if(b.dataset.fp){fp=b.dataset.fp;renderIdeas();return}if(b.hasAttribute('data-done')){showDone=!showDone;renderIdeas();return}
- if(b.dataset.q){send(b.dataset.q);return}
- if(b.dataset.hook){openIdea(null,{text:HOOKS[+b.dataset.hook]+' '});return}
- const pr=b.closest('[data-s]');if(pr){const x=S.sugg.find(s=>s.id===pr.dataset.s);if(!x)return;S.sugg=S.sugg.filter(s=>s!==x);
-  if(b.hasAttribute('data-ok')){const date=nextSlot();S.ideas.push({id:uid(),title:x.title,text:x.hook,pillar:S.pillars.some(p=>p.id===x.pillar)?x.pillar:S.pillars[0].id,format:x.format||'Пост',status:'idea',date,created:today,pr:true});touch();save();renderAll();toast('записала в план'+(date?' на '+fmtD(date):'')+' ♡')}
-  else{S.rejected.push(x.title);S.rejected=S.rejected.slice(-60);save();renderInspo();renderHead()}}});
+ if(b.dataset.hook){openIdea(null,{text:HOOKS[+b.dataset.hook]+' '},'hook');track('hook_taken',{n:+b.dataset.hook});return}
+ const pr=b.closest('[data-s]');if(pr){const x=S.profile.extra;const s=x.sugg.find(q=>q.id===pr.dataset.s);if(!s)return;x.sugg=x.sugg.filter(q=>q!==s);
+  if(b.hasAttribute('data-ok')){const date=nextSlot();const i={id:uid(),title:s.title,text:s.hook,pillar:S.pillars.some(p=>p.id===s.pillar)?s.pillar:firstPil(),format:s.format||'Пост',status:'idea',date,created:today,pr:true};S.ideas.push(i);renderAll();toast('записала в план'+(date?' на '+fmtD(date):'')+' ♡');putIdea(i);putProfile();track('pr_accepted',{format:i.format});track('idea_created',{source:'pr'})}
+  else{x.rejected.push(s.title);x.rejected=x.rejected.slice(-60);renderInspo();renderHead();putProfile();track('pr_rejected')}}});
 
-route();renderAll();
-(async()=>{try{sample=await claude.use('sample');if(sample){$('#prMore').hidden=false;renderChat();renderInspo()}}catch(e){}
- try{db=await claude.use('db');const u=await claude.use('user');me=u?await u.id():null;
-  if(db&&me){const rd=async ref=>{try{const sn=await ref.get();const d=sn&&(typeof sn.data==='function'?sn.data():sn.data!==undefined?sn.data:sn);return d&&d.json?norm(JSON.parse(d.json)):null}catch(e){return null}};
-   let remote=await rd(myDoc());if(!remote)remote=await rd(db.doc('garden/state'));
-   if(S.uid&&S.uid!==me)S=norm(structuredClone(SEED));if(remote&&remote.updated>=(S.updated||0))S=remote;S.uid=me;renderAll();save()}}catch(e){}
- if(!S.profile)openOb()})();
+/* ---------- login ---------- */
+$('#lgForm').addEventListener('submit',async e=>{e.preventDefault();const email=$('#lgEmail').value.trim();if(!email)return;$('#lgBtn').disabled=true;$('#lgErr').textContent='';
+ const{error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});$('#lgBtn').disabled=false;
+ if(error){$('#lgErr').textContent=error.status===429?'Забагато спроб. Спробуй за хвилину.':'Не вийшло надіслати лист. Перевір email.';return}
+ $('#lgForm').hidden=true;$('#lgOk').hidden=false});
+
+let started=false;
+async function start(session){if(started)return;started=true;me=session.user.id;$('#login').hidden=true;
+ try{await loadCloud()}catch(err){console.error(err);toast('не вдалося завантажити дані');S=blank()}
+ route();renderAll();track('session_start',{tab:route()});if(!S.profile.onboarded_at)openOb()}
+
+route();
+if(CLOUD){S=blank();renderAll();
+ sb.auth.onAuthStateChange((ev,session)=>{if(session&&(ev==='SIGNED_IN'||ev==='INITIAL_SESSION'))start(session)});
+ sb.auth.getSession().then(({data})=>{if(data.session)start(data.session);else $('#login').hidden=false})}
+else{$('#banner').hidden=false;try{S=JSON.parse(localStorage.getItem(LKEY)||'null')}catch(e){}if(!S||!S.profile)S=blank();S.profile.extra=Object.assign({sugg:[],rejected:[],tpl:0},S.profile.extra||{});renderAll();if(!S.profile.onboarded_at)openOb()}
 }
 </script>
 </body>
